@@ -1,26 +1,104 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-room: #0C0C14;
+  --bg-floor: #080810;
+  --frame-gold: #8B6914;
+  --candle-warm: #C4872A;
+  --moon-cold: #4A6FA5;
+  --text-primary: #E8E4DC;
+  --text-muted: #7A7470;
+  --highlight: #D4A843;
+
+  --font-cinzel: var(--font-cinzel);
+  --font-inter: var(--font-inter);
+  --font-mono: var(--font-space-mono);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  overflow: hidden;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-room);
+  color: var(--text-primary);
+  font-family: var(--font-inter), sans-serif;
+  overflow: hidden;
+  height: 100dvh;
+  width: 100vw;
+}
+
+@media (max-width: 767px) {
+  html, body {
+    overflow: auto;
+    height: auto;
+  }
+}
+
+.gallery-scroll::-webkit-scrollbar {
+  display: none;
+}
+.gallery-scroll {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes candlePulse {
+  0%, 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: 0.75; transform: translate(-50%, -50%) scale(1.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── Mobile: vertical stack ─────────────────────────── */
+@media (max-width: 767px) {
+  html, body {
+    overflow: auto !important;
+    height: auto !important;
+  }
+
+  #gallery-container {
+    flex-direction: column !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    scroll-snap-type: y mandatory !important;
+    height: auto !important;
+    min-height: 100dvh;
+  }
+
+  #entrance,
+  #portrait,
+  #archive,
+  #projects,
+  #study,
+  #contact {
+    min-width: 100vw !important;
+    min-height: 100dvh;
+    scroll-snap-align: start;
+    height: auto !important;
+  }
+}
+
+/* ── Focus visible ───────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 3px;
+}
+
+button:focus-visible,
+a:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 3px;
 }
