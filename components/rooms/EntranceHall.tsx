@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import Link from 'next/link'
 import Room from '@/components/Gallery/Room'
 import CandleGlow from '@/components/ui/CandleGlow'
 
@@ -154,36 +155,70 @@ export default function EntranceHall() {
           &gt; {displayed}<span style={{ opacity: 0.7 }}>_</span>
         </div>
 
-        <button
-          onClick={scrollToNext}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '12px',
-            padding: '14px 32px',
-            border: '1px solid rgba(139,105,20,0.6)',
-            background: 'rgba(139,105,20,0.08)',
-            fontFamily: 'var(--font-cinzel), serif',
-            fontSize: '11px',
-            color: 'var(--highlight)',
-            letterSpacing: '0.25em',
-            textTransform: 'uppercase',
-            cursor: 'pointer',
-            transition: 'all 0.3s ease',
-          }}
-          onMouseEnter={(e) => {
-            const el = e.currentTarget
-            el.style.background = 'rgba(139,105,20,0.2)'
-            el.style.borderColor = 'var(--highlight)'
-          }}
-          onMouseLeave={(e) => {
-            const el = e.currentTarget
-            el.style.background = 'rgba(139,105,20,0.08)'
-            el.style.borderColor = 'rgba(139,105,20,0.6)'
-          }}
-        >
-          [ Enter the Gallery ]
-        </button>
+        <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', justifyContent: 'center' }}>
+          <button
+            onClick={scrollToNext}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '12px',
+              padding: '14px 32px',
+              border: '1px solid rgba(139,105,20,0.6)',
+              background: 'rgba(139,105,20,0.08)',
+              fontFamily: 'var(--font-cinzel), serif',
+              fontSize: '11px',
+              color: 'var(--highlight)',
+              letterSpacing: '0.25em',
+              textTransform: 'uppercase',
+              cursor: 'pointer',
+              transition: 'all 0.3s ease',
+            }}
+            onMouseEnter={(e) => {
+              const el = e.currentTarget
+              el.style.background = 'rgba(139,105,20,0.2)'
+              el.style.borderColor = 'var(--highlight)'
+            }}
+            onMouseLeave={(e) => {
+              const el = e.currentTarget
+              el.style.background = 'rgba(139,105,20,0.08)'
+              el.style.borderColor = 'rgba(139,105,20,0.6)'
+            }}
+          >
+            [ Enter the Gallery ]
+          </button>
+
+          <Link
+            href="/blog"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '12px',
+              padding: '14px 32px',
+              border: '1px solid rgba(139,105,20,0.6)',
+              background: 'rgba(139,105,20,0.08)',
+              fontFamily: 'var(--font-cinzel), serif',
+              fontSize: '11px',
+              color: 'var(--highlight)',
+              letterSpacing: '0.25em',
+              textTransform: 'uppercase',
+              cursor: 'pointer',
+              transition: 'all 0.3s ease',
+              textDecoration: 'none',
+            }}
+            onMouseEnter={(e) => {
+              const el = e.currentTarget
+              el.style.background = 'rgba(139,105,20,0.2)'
+              el.style.borderColor = 'var(--highlight)'
+            }}
+            onMouseLeave={(e) => {
+              const el = e.currentTarget
+              el.style.background = 'rgba(139,105,20,0.08)'
+              el.style.borderColor = 'rgba(139,105,20,0.6)'
+            }}
+          >
+            [ Read the Blog ]
+          </Link>
+        </div>
       </div>
     </Room>
   )
