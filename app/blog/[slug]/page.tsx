@@ -22,8 +22,20 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const post = await getPostBySlug(slug).catch(() => null)
   if (!post) return {}
   return {
-    title: `${post.title} — Ketan Maurya`,
+    title: `${post.title} | Ketan Maurya`,
     description: post.subtitle,
+    openGraph: {
+      title: post.title,
+      description: post.subtitle,
+      images: post.cover_image ? [{ url: post.cover_image }] : [],
+      type: 'article',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: post.title,
+      description: post.subtitle,
+      images: post.cover_image ? [post.cover_image] : [],
+    },
   }
 }
 
