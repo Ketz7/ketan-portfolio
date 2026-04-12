@@ -3,7 +3,7 @@ title: "How I Built a Credentials Service That Handles 800 req/s With Zero Error
 subtitle: "Solving the thundering herd problem in production with Redis, Python, and a 50-line algorithm"
 tags: "Distributed Systems, Redis, Python, Backend"
 date: "2026-04-11"
-readTime: "11 min read"
+readTime: "9 min read"
 cover_image: "/images/blog/Data%20flow%20through%20AWS%20system.png"
 ---
 
@@ -19,17 +19,13 @@ I was staring at a **thundering herd** - and my "simple" caching service was the
 
 Two years later, that same service has handled **hundreds of millions of requests** at a sustained **700-800 requests per second**, with a total error count of exactly **zero**.
 
-Here's how.
-
 ---
 
-## What's a Thundering Herd, and Why Should You Care?
+## What's a Thundering Herd?
 
-If you've worked with caches, you've probably heard the term. But when I first hit this problem, I didn't fully grasp the mechanics. I had to go back to fundamentals.
+If you've worked with caches, you've probably heard the term. I had too, but when I actually hit the problem I didn't fully understand the mechanics. I went back to basics.
 
-I picked up Patrick Galbraith's [*Developing Web Applications with Apache, MySQL, memcached, and Perl*](https://books.google.co.in/books?id=daDAnXPnRkcC&pg=PA353&redir_esc=y#v=onepage&q&f=false) - specifically the section on the **dogpile effect** in memcached (p. 353). It's one of the earliest formal descriptions of what happens when a cache expiration turns into a backend stampede. Reading it made the problem - and eventually the solution - click for me.
-
-Let me make it concrete, because understanding the *mechanics* is what makes the solution obvious.
+I picked up Patrick Galbraith's [*Developing Web Applications with Apache, MySQL, memcached, and Perl*](https://books.google.co.in/books?id=daDAnXPnRkcC&pg=PA353&redir_esc=y#v=onepage&q&f=false) - specifically p. 353 on the **dogpile effect** in memcached. Old book. The problem hasn't changed.
 
 You have a cached value. It has a TTL. The TTL expires.
 
@@ -61,9 +57,9 @@ sequenceDiagram
 
 This is the **thundering herd** (also called **cache stampede** or **dogpiling**). The cache was supposed to *protect* your backend. Instead, every cache expiration becomes a coordinated assault on it.
 
-At 800 req/s, this isn't theoretical. It's a guaranteed outage waiting for the next TTL expiration.
+At 800 req/s, this isn't a hypothetical. Every TTL expiration is a guaranteed outage.
 
-> **The core insight**: You don't have a caching problem. You have a *coordination* problem. You need exactly one request to fetch, and everyone else to wait.
+The thing that reframed it for me: this isn't a caching problem. It's a coordination problem. You need exactly one request to fetch, and everyone else to wait.
 
 ---
 
@@ -85,9 +81,9 @@ I needed something that was:
 
 ---
 
-## The Solution: 50 Lines That Changed Everything
+## The Fix
 
-Here's the complete algorithm. I'll break it down piece by piece after:
+This is the whole thing:
 
 ```python
 import asyncio
@@ -128,11 +124,11 @@ async def get_or_set_with_dogpile(
         raise TimeoutError(f"Cache population timed out for {key}")
 ```
 
-That's it. ~50 lines. Let's unpack why each part matters.
+~50 lines. The two things that do the actual work are the `SET NX` and the `EX 30`. Everything else is just bookkeeping around them.
 
 ---
 
-## How It Works: Step by Step
+## Walking Through It
 
 ```mermaid
 flowchart TD
@@ -161,11 +157,11 @@ flowchart TD
 
 ### Step 2: The Atomic Lock - `SET key NX EX`
 
-This is where the magic lives. Let me explain both flags:
+Both flags together are what make this actually work:
 
 **`NX` (Not eXists)** - "Only set this key if it doesn't already exist." Redis executes this atomically. If 500 requests all try `SET lock NX` in the same millisecond, exactly **one** gets `True`. The other 499 get `False`.
 
-One command. One winner. No race conditions. This is **distributed leader election** in its simplest possible form.
+One command. One winner. No race conditions. Distributed leader election with a single Redis command.
 
 **`EX 30` (Expire in 30 seconds)** - "Auto-delete this lock after 30 seconds." This is the deadlock safety net. If the winner crashes, gets OOM-killed, or hangs on a network call, the lock doesn't persist forever. It evaporates, and someone else can take over.
 
@@ -427,32 +423,6 @@ The test specifically targets the scenarios that kill naive caching:
 
 ---
 
-## 6 Lessons I'd Tell My Past Self
-
-### 1. `SET NX EX` is enough. Stop overengineering.
-
-If your use case is "one writer, everyone else waits," you don't need Redlock, Lua scripts, or Zookeeper. A single atomic Redis command does the job. I wasted time researching complex distributed locking before realizing the simple solution was also the correct one.
-
-### 2. 500ms polling is the sweet spot.
-
-Too aggressive (10ms) and you're DDoSing your own Redis. Too slow (5s) and your consumers feel the delay. At 500ms, most waiters resolve in 1-2 polls, and Redis barely notices.
-
-### 3. Locks without TTLs are ticking time bombs.
-
-If the lock holder crashes, a lock without an expiry lives forever. Your service is now permanently broken until someone manually deletes a Redis key. The `EX 30` flag is a 30-second safety net that costs nothing and prevents catastrophe.
-
-### 4. Retry storms ARE thundering herds.
-
-This one bit me. My first implementation had naive retry logic for expired tokens. Under load, 200 retries hit the token endpoint at once - the exact stampede I'd already solved for cache misses. **Wrap your retry path in the same dogpile protection.**
-
-### 5. Async isn't a luxury at this scale. It's structural.
-
-Four async workers handle what would take 40-80 synchronous workers. Every I/O operation - Redis gets, HTTP calls, cloud API requests - is `await`ed, never blocking. Python's `asyncio` with FastAPI and Uvicorn makes this almost embarrassingly simple.
-
-### 6. Zero-downtime deploys keep your cache warm.
-
-New containers start serving traffic while old ones are still running. Since the cache lives in Redis (not in-process memory), new instances immediately read from a warm cache. No cold-start stampede on every deploy.
-
 ---
 
 ## When Should You Use This Pattern?
@@ -486,15 +456,11 @@ flowchart LR
 
 ---
 
-## TL;DR
+## The Short Version
 
-The **thundering herd** happens when cached values expire and hundreds of requests simultaneously try to repopulate the cache, overwhelming the origin.
+If I had to distill this down: it's a coordination problem, not a caching problem. `SET NX EX` gives you coordination in a single Redis command. The rest is just making sure you don't accidentally recreate the same problem in your retry paths - which I did, twice, before I stopped being clever about it.
 
-The **fix** is `SET lock_key "1" NX EX 30` - one atomic Redis command that elects a single fetcher while everyone else waits. Self-healing (TTL prevents deadlocks), distributed (works across multiple servers), and simple (50 lines of Python).
-
-The **result**: 700-800 req/s, hundreds of millions of requests served, zero errors, nearly two years of production uptime.
-
-Sometimes the most impactful code you write fits on a single screen.
+The service has been running for nearly two years. I haven't thought about it much since, which is the best thing I can say about any piece of infrastructure.
 
 ---
 
@@ -506,20 +472,17 @@ Sometimes the most impactful code you write fits on a single screen.
 
 [GitHub](https://github.com/Ketz7) · [LinkedIn](https://www.linkedin.com/in/ketan-maurya-1b759517b/) · [ketanmaurya.com](https://ketanmaurya.com)
 
-*If you're building high-throughput services and want to discuss distributed caching patterns, I'd love to connect. Drop a comment or reach out - I'm always curious about how others have solved the thundering herd in their own systems.*
-
-**Found this useful?** Share it with someone who's staring at a caching bug at 2 AM. They'll thank you.
+*If you've solved this differently - or hit a version of the thundering herd I haven't described - I'm curious. Reach out.*
 
 ---
 
 ## Further Reading
 
-If you want to go deeper on the concepts behind this post:
+Three things worth your time if you want to go deeper:
 
-- **[Developing Web Applications with Apache, MySQL, memcached, and Perl](https://books.google.co.in/books?id=daDAnXPnRkcC&pg=PA353&redir_esc=y#v=onepage&q&f=false)** by Patrick Galbraith - The section on the dogpile effect (p. 353) is where I first truly understood the mechanics of cache stampedes.
-- **[Redis SET command documentation](https://redis.io/commands/set/)** - The official docs for `NX`, `EX`, and how they compose atomically.
-- **[FastAPI documentation](https://fastapi.tiangolo.com/)** - The async framework that makes 800 req/s on 4 workers possible.
-- **[Cache stampede (Wikipedia)](https://en.wikipedia.org/wiki/Cache_stampede)** - A good overview of the problem and the family of solutions.
+- The Galbraith book linked above - p. 353 specifically. It's old but the dogpile problem is described more clearly there than anywhere I've found since.
+- The [Redis SET docs](https://redis.io/commands/set/) if you want to understand exactly how `NX` and `EX` compose. The atomicity guarantee is what makes this whole thing work.
+- [Cache stampede on Wikipedia](https://en.wikipedia.org/wiki/Cache_stampede) covers probabilistic early expiration, which is a different approach to the same problem. I looked at it and decided it was harder to reason about under pressure. Your call.
 
 ---
 
