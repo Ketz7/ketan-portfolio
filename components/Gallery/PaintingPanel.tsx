@@ -1,7 +1,12 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
+import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
+
+// true on the client, false during SSR, without a setState-in-effect round trip
+const noop = () => () => {}
+const useIsClient = () => useSyncExternalStore(noop, () => true, () => false)
 
 interface PaintingPanelProps {
   isOpen: boolean
@@ -16,8 +21,12 @@ export default function PaintingPanel({ isOpen, onClose, title, children }: Pain
     window.addEventListener('keydown', handleEsc)
     return () => window.removeEventListener('keydown', handleEsc)
   }, [onClose])
+  const isClient = useIsClient()
+  if (!isClient) return null
 
-  return (
+  // portalled to <body>: inside a room it was trapped in that room's stacking context,
+  // so the minimap drew on top of it
+  return createPortal(
     <AnimatePresence>
       {isOpen && (
         <>
@@ -31,8 +40,7 @@ export default function PaintingPanel({ isOpen, onClose, title, children }: Pain
             style={{
               position: 'fixed',
               inset: 0,
-              background: 'rgba(0,0,0,0.6)',
-              backdropFilter: 'blur(4px)',
+              background: 'rgba(0,0,0,0.55)',
               zIndex: 100,
               cursor: 'pointer',
             }}
@@ -105,6 +113,7 @@ export default function PaintingPanel({ isOpen, onClose, title, children }: Pain
           </motion.div>
         </>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   )
 }

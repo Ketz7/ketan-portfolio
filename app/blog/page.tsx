@@ -43,7 +43,7 @@ export default async function BlogPage() {
             letterSpacing: '0.06em',
             lineHeight: 1.15,
           }}>
-            From the Engineer's Desk
+            From the Engineer&apos;s Desk
           </h1>
           <div style={{
             width: '48px',

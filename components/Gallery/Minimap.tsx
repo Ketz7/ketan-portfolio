@@ -10,6 +10,7 @@ export default function Minimap({ rooms, activeRoom, onNavigate }: MinimapProps)
   return (
     <nav
       aria-label="Gallery rooms"
+      className="minimap"
       style={{
         position: 'fixed',
         bottom: '24px',
@@ -20,8 +21,7 @@ export default function Minimap({ rooms, activeRoom, onNavigate }: MinimapProps)
         gap: '20px',
         alignItems: 'center',
         padding: '10px 20px',
-        background: 'rgba(8,8,16,0.85)',
-        backdropFilter: 'blur(8px)',
+        background: 'var(--ink-scrim)',
         border: '1px solid rgba(139,105,20,0.3)',
       }}
     >
@@ -52,10 +52,12 @@ export default function Minimap({ rooms, activeRoom, onNavigate }: MinimapProps)
             }}
           />
           <span
+            className="minimap-label"
             style={{
               fontFamily: 'var(--font-cinzel), serif',
-              fontSize: '9px',
-              color: i === activeRoom ? 'var(--highlight)' : 'var(--text-muted)',
+              fontSize: '11px',
+              fontWeight: 600,
+              color: i === activeRoom ? 'var(--gold-text)' : 'var(--text-muted)',
               letterSpacing: '0.1em',
               textTransform: 'uppercase',
               opacity: i === activeRoom ? 1 : 0,

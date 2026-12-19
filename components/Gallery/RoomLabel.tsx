@@ -15,10 +15,13 @@ export default function RoomLabel({ number, title }: { number: string; title: st
       <p
         style={{
           fontFamily: 'var(--font-cinzel), serif',
-          fontSize: '10px',
+          fontSize: '12px',
+          fontWeight: 600,
           color: 'var(--text-muted)',
-          letterSpacing: '0.4em',
+          letterSpacing: '0.3em',
           textTransform: 'uppercase',
+          whiteSpace: 'nowrap',
+          textShadow: '0 1px 10px var(--ink-scrim)',
         }}
       >
         {number} · {title}

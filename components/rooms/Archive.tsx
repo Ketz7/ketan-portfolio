@@ -5,6 +5,8 @@ import Room from '@/components/Gallery/Room'
 import PaintingPanel from '@/components/Gallery/PaintingPanel'
 import CandleGlow from '@/components/ui/CandleGlow'
 import RoomLabel from '@/components/Gallery/RoomLabel'
+import AsciiGL from '@/components/ascii/gl/AsciiGL'
+import { MASTERPIECES } from '@/components/ascii/registry'
 
 const JOBS = [
   {
@@ -13,7 +15,7 @@ const JOBS = [
     frameSubLabel: 'FactSet Research Systems, 2022–present',
     panelTitle: 'FactSet — Senior Software Engineer',
     large: true,
-    painting: '/paintings/geographer.webp',
+    art: 'geographer' as const,
     note: 'S&P 500 · 11,000+ employees globally',
     bullets: [
       'Built FastAPI + Redis + AWS Secrets Manager platform handling 300k+ credential requests/day — reduced security incidents and latency.',
@@ -30,7 +32,7 @@ const JOBS = [
     frameSubLabel: 'Blkbox.ai, Remote Contract 2022',
     panelTitle: 'Blkbox.ai — Software Engineer',
     large: false,
-    painting: '/paintings/water-lilies.webp',
+    art: 'lilies' as const,
     note: 'AI advertising startup · USA · Remote contract',
     bullets: [
       'Optimised ML-based allocation algorithms managing $2M+/month ad spend; improved campaign ROI through smarter budget distribution.',
@@ -43,7 +45,7 @@ const JOBS = [
     frameSubLabel: 'Radius, India 2020–2021',
     panelTitle: 'Radius — Integrations Engineer',
     large: false,
-    painting: '/paintings/starry-night.webp',
+    art: 'starry' as const,
     note: 'Indian proptech platform',
     bullets: [
       'Built and scaled REST APIs (FastAPI, Flask, Laravel) serving tens of thousands of real-estate agents nationally.',
@@ -71,24 +73,13 @@ function JobFrame({ job, onClick }: { job: typeof JOBS[0]; onClick: () => void }
       >
         <div style={{ padding: '5px', background: 'linear-gradient(135deg, #4A3008, #8B6020, #4A3008)' }}>
           <div style={{ width: w, height: h, overflow: 'hidden', position: 'relative' }}>
-            <img
-              src={job.painting}
-              alt={`${job.frameLabel} — Vermeer study`}
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-                objectPosition: job.large ? 'center 20%' : 'center 40%',
-                filter: 'brightness(0.7) sepia(0.25) contrast(1.1)',
-                display: 'block',
-              }}
-            />
+            <AsciiGL scene={MASTERPIECES[job.art]} fontSize={job.large ? 7 : 6} className="w-full h-full" />
           </div>
         </div>
       </div>
       <div style={{ marginTop: '10px', textAlign: 'center', padding: '7px 14px', background: 'rgba(12,12,20,0.8)', border: '1px solid rgba(139,105,20,0.3)', maxWidth: '220px' }}>
-        <p style={{ fontFamily: 'var(--font-cinzel), serif', fontSize: '10px', color: 'var(--text-primary)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>{job.frameLabel}</p>
-        <p style={{ fontFamily: 'var(--font-inter), sans-serif', fontSize: '9px', color: 'var(--text-muted)', marginTop: '2px' }}>{job.frameSubLabel}</p>
+        <p style={{ fontFamily: 'var(--font-cinzel), serif', fontSize: '12px', fontWeight: 600, color: 'var(--text-primary)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>{job.frameLabel}</p>
+        <p style={{ fontFamily: 'var(--font-inter), sans-serif', fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>{job.frameSubLabel}</p>
       </div>
     </div>
   )
@@ -104,6 +95,7 @@ export default function Archive() {
       <RoomLabel number="Room III" title="The Archive" />
 
       <div
+        className="room-row"
         style={{
           display: 'flex',
           alignItems: 'center',

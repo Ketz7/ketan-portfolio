@@ -5,6 +5,8 @@ import Room from '@/components/Gallery/Room'
 import PaintingPanel from '@/components/Gallery/PaintingPanel'
 import CandleGlow from '@/components/ui/CandleGlow'
 import RoomLabel from '@/components/Gallery/RoomLabel'
+import AsciiGL from '@/components/ascii/gl/AsciiGL'
+import { ARTWORKS, MASTERPIECES } from '@/components/ascii/registry'
 
 const PROJECTS = [
   {
@@ -47,24 +49,13 @@ function ProjectFrame({ project, onClick }: { project: typeof PROJECTS[0]; onCli
       >
         <div style={{ padding: '6px', background: 'linear-gradient(135deg, #4A3008, #8B6020, #4A3008)' }}>
           <div style={{ width: 'clamp(240px, 22vw, 340px)', height: 'clamp(300px, 27vw, 420px)', overflow: 'hidden', position: 'relative' }}>
-            <img
-              src={project.id === 'rag' ? '/paintings/starry-night.webp' : '/paintings/night-cafe.webp'}
-              alt={project.label}
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-                objectPosition: 'center',
-                filter: 'brightness(0.7) sepia(0.2) contrast(1.15)',
-                display: 'block',
-              }}
-            />
+            <AsciiGL scene={project.id === 'rag' ? ARTWORKS.rag.scene : MASTERPIECES.cafe} fontSize={project.id === 'rag' ? 8 : 7} className="w-full h-full" />
           </div>
         </div>
       </div>
       <div style={{ marginTop: '12px', textAlign: 'center', padding: '8px 16px', background: 'rgba(12,12,20,0.8)', border: '1px solid rgba(139,105,20,0.3)', maxWidth: '280px' }}>
-        <p style={{ fontFamily: 'var(--font-cinzel), serif', fontSize: '11px', color: 'var(--text-primary)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>{project.label}</p>
-        <p style={{ fontFamily: 'var(--font-inter), sans-serif', fontSize: '10px', color: 'var(--text-muted)', marginTop: '2px' }}>{project.subLabel}</p>
+        <p style={{ fontFamily: 'var(--font-cinzel), serif', fontSize: '12px', fontWeight: 600, color: 'var(--text-primary)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>{project.label}</p>
+        <p style={{ fontFamily: 'var(--font-inter), sans-serif', fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>{project.subLabel}</p>
       </div>
     </div>
   )
@@ -81,6 +72,7 @@ export default function ProjectGallery() {
       <RoomLabel number="Room IV" title="The Gallery" />
 
       <div
+        className="room-row"
         style={{
           display: 'flex',
           alignItems: 'center',

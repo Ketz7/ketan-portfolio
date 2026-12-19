@@ -4,12 +4,20 @@ import { useState } from 'react'
 import Room from '@/components/Gallery/Room'
 import CandleGlow from '@/components/ui/CandleGlow'
 import RoomLabel from '@/components/Gallery/RoomLabel'
+import LivingPainting from '@/components/Gallery/LivingPainting'
 
 const LINKS = [
   { label: 'Email', value: 'ketanmaurya@gmail.com', href: 'mailto:ketanmaurya@gmail.com' },
   { label: 'LinkedIn', value: 'ketan-maurya', href: 'https://linkedin.com/in/ketan-maurya-1b759517b' },
   { label: 'GitHub', value: 'Ketz7', href: 'https://github.com/Ketz7' },
 ]
+
+const SEND_LABEL = {
+  idle: '[ Send the letter ]',
+  sending: '[ Sending… ]',
+  sent: '[ Sent ]',
+  error: '[ Didn’t send — try again ]',
+} as const
 
 export default function Correspondence() {
   const [form, setForm] = useState({ name: '', email: '', message: '' })
@@ -30,116 +38,64 @@ export default function Correspondence() {
     }
   }
 
-  const inputStyle: React.CSSProperties = {
-    width: '100%',
-    padding: '11px 14px',
-    background: 'rgba(12,12,20,0.8)',
-    border: '1px solid rgba(139,105,20,0.35)',
-    color: 'var(--text-primary)',
-    fontFamily: 'var(--font-inter), sans-serif',
-    fontSize: '14px',
-    outline: 'none',
-  }
+  const label = SEND_LABEL[status]
 
   return (
     <Room id="contact">
       <CandleGlow x="50%" y="48%" intensity={1.1} />
-      <RoomLabel number="Room VI" title="The Correspondence Room" />
-
-      {/* Vermeer — Woman Writing a Letter */}
-      <img
-        src="/paintings/woman-letter.webp"
-        alt=""
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          left: '2%',
-          top: '50%',
-          transform: 'translateY(-50%)',
-          height: '65%',
-          width: 'auto',
-          objectFit: 'cover',
-          filter: 'brightness(0.3) sepia(0.4)',
-          zIndex: 0,
-          pointerEvents: 'none',
-          opacity: 0.7,
-        }}
-      />
+      <RoomLabel number="Room VII" title="The Correspondence Room" />
 
       <div
+        className="room-row"
         style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           height: '100%',
-          gap: 'clamp(40px, 6vw, 90px)',
+          gap: 'clamp(40px, 6vw, 96px)',
           padding: '72px 48px 100px',
-          flexWrap: 'wrap',
         }}
       >
-        {/* Wax-sealed envelopes */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          <h2 style={{ fontFamily: 'var(--font-cinzel), serif', fontSize: '16px', color: 'var(--text-primary)', letterSpacing: '0.1em', marginBottom: '8px' }}>Correspondence</h2>
-          {LINKS.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              target={link.href.startsWith('mailto') ? undefined : '_blank'}
-              rel="noopener noreferrer"
-              style={{
-                display: 'flex', alignItems: 'center', gap: '14px',
-                padding: '14px 18px',
-                border: '1px solid rgba(139,105,20,0.35)',
-                background: 'rgba(12,12,20,0.6)',
-                textDecoration: 'none',
-                transition: 'all 0.3s ease',
-                cursor: 'pointer',
-                minWidth: 'clamp(220px, 20vw, 280px)',
-              }}
-              onMouseEnter={(e) => { const el = e.currentTarget as HTMLElement; el.style.borderColor = 'var(--highlight)'; el.style.background = 'rgba(139,105,20,0.1)' }}
-              onMouseLeave={(e) => { const el = e.currentTarget as HTMLElement; el.style.borderColor = 'rgba(139,105,20,0.35)'; el.style.background = 'rgba(12,12,20,0.6)' }}
-            >
-              <div style={{ width: '26px', height: '26px', borderRadius: '50%', background: 'radial-gradient(circle, var(--candle-warm), #6B3A10)', flexShrink: 0 }} aria-hidden="true" />
-              <div>
-                <p style={{ fontFamily: 'var(--font-cinzel), serif', fontSize: '9px', color: 'var(--text-muted)', letterSpacing: '0.2em', textTransform: 'uppercase', marginBottom: '2px' }}>{link.label}</p>
-                <p style={{ fontFamily: 'var(--font-inter), sans-serif', fontSize: '13px', color: 'var(--text-primary)' }}>{link.value}</p>
-              </div>
-            </a>
-          ))}
-        </div>
+        {/* The traveller: where the letter is headed */}
+        <LivingPainting art="lofoten" width="clamp(260px, 28vw, 440px)" height="clamp(190px, 20vw, 310px)" fontSize={8} />
 
-        {/* Contact form */}
-        <div style={{ minWidth: 'clamp(280px, 26vw, 360px)', maxWidth: '380px' }}>
-          <h2 style={{ fontFamily: 'var(--font-cinzel), serif', fontSize: '16px', color: 'var(--text-primary)', letterSpacing: '0.1em', marginBottom: '20px' }}>Send a Letter</h2>
-          {status === 'sent' ? (
-            <div style={{ padding: '24px', border: '1px solid rgba(139,105,20,0.5)', textAlign: 'center' }}>
-              <p style={{ fontFamily: 'var(--font-cinzel), serif', color: 'var(--highlight)', fontSize: '13px', letterSpacing: '0.1em' }}>Your letter has been received.</p>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <input style={inputStyle} type="text" placeholder="Your name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required aria-label="Your name" />
-              <input style={inputStyle} type="email" placeholder="Your email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required aria-label="Your email" />
-              <textarea style={{ ...inputStyle, resize: 'vertical', minHeight: '110px' }} placeholder="Your message" value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} required aria-label="Your message" />
-              <button
-                type="submit"
-                disabled={status === 'sending'}
-                style={{
-                  padding: '13px',
-                  background: 'rgba(139,105,20,0.12)',
-                  border: '1px solid rgba(139,105,20,0.6)',
-                  color: 'var(--highlight)',
-                  fontFamily: 'var(--font-cinzel), serif',
-                  fontSize: '11px',
-                  letterSpacing: '0.25em',
-                  textTransform: 'uppercase',
-                  cursor: status === 'sending' ? 'not-allowed' : 'pointer',
-                  transition: 'all 0.3s ease',
-                }}
-              >
-                {status === 'sending' ? '[ Sending... ]' : status === 'error' ? '[ Failed — Try Again ]' : '[ Send ]'}
-              </button>
-            </form>
-          )}
+        <div style={{ width: 'min(100%, 400px)', display: 'flex', flexDirection: 'column', gap: '28px' }}>
+          <div>
+            <h2 className="letter-heading">Correspondence</h2>
+            <p className="letter-lede">Open to roles in the EU, on site or remote. The fastest way to reach me is email.</p>
+            <ul className="letter-links">
+              {LINKS.map((link) => (
+                <li key={link.label}>
+                  <a
+                    className="letter-link"
+                    href={link.href}
+                    target={link.href.startsWith('mailto') ? undefined : '_blank'}
+                    rel="noopener noreferrer"
+                  >
+                    <span className="letter-link-label">{link.label}</span>
+                    <span className="letter-link-value">{link.value}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h2 className="letter-heading">Send a letter</h2>
+            {status === 'sent' ? (
+              <p className="letter-sent" role="status">Your letter has been received. I’ll write back soon.</p>
+            ) : (
+              <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                <input className="letter-input" type="text" placeholder="Your name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required aria-label="Your name" />
+                <input className="letter-input" type="email" placeholder="Your email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required aria-label="Your email" />
+                <textarea className="letter-input" style={{ resize: 'vertical', minHeight: '110px' }} placeholder="Your message" value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} required aria-label="Your message" />
+                <button type="submit" className="gallery-btn" disabled={status === 'sending'}>{label}</button>
+                {status === 'error' && (
+                  <p className="letter-error" role="alert">The letter didn’t go through. Try again, or write to ketanmaurya@gmail.com directly.</p>
+                )}
+              </form>
+            )}
+          </div>
         </div>
       </div>
     </Room>

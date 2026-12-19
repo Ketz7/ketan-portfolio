@@ -9,6 +9,7 @@ import PortraitRoom from '@/components/rooms/PortraitRoom'
 import Archive from '@/components/rooms/Archive'
 import ProjectGallery from '@/components/rooms/ProjectGallery'
 import Study from '@/components/rooms/Study'
+import Shore from '@/components/rooms/Shore'
 import Correspondence from '@/components/rooms/Correspondence'
 
 const ROOMS = [
@@ -17,6 +18,7 @@ const ROOMS = [
   { id: 'archive', label: 'Archive' },
   { id: 'projects', label: 'Gallery' },
   { id: 'study', label: 'Study' },
+  { id: 'shore', label: 'Shore' },
   { id: 'contact', label: 'Contact' },
 ]
 
@@ -32,10 +34,12 @@ export default function Home() {
 
     const observer = new IntersectionObserver(
       (observedEntries) => {
+        // visible pixels, not ratio: on mobile a tall room can never reach a high ratio
         observedEntries.forEach((entry) => {
-          entries.set(entry.target.id, entry.intersectionRatio)
+          const r = entry.intersectionRect
+          entries.set(entry.target.id, r.width * r.height)
         })
-        // Pick the room with the highest visible ratio
+        // Pick the room that fills most of the screen
         let best = { id: '', ratio: 0 }
         entries.forEach((ratio, id) => {
           if (ratio > best.ratio) best = { id, ratio }
@@ -45,7 +49,9 @@ export default function Home() {
           if (index !== -1) setActiveRoom(index)
         }
       },
-      { root: container, threshold: [0, 0.25, 0.5, 0.75, 1] }
+      // the viewport, not the container: on mobile the document scrolls and the container grows
+      // to full height, so measured against it every room was "visible" and the minimap never moved
+      { root: null, threshold: [0, 0.1, 0.25, 0.5, 0.75, 1] }
     )
 
     ROOMS.forEach(({ id }) => {
@@ -58,7 +64,7 @@ export default function Home() {
 
   const navigateTo = (index: number) => {
     const el = document.getElementById(ROOMS[index].id)
-    el?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' })
+    el?.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'start' })
   }
 
   return (
@@ -70,6 +76,7 @@ export default function Home() {
         <Archive />
         <ProjectGallery />
         <Study />
+        <Shore />
         <Correspondence />
       </GalleryContainer>
       <Minimap rooms={ROOMS} activeRoom={activeRoom} onNavigate={navigateTo} />

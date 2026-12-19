@@ -7,18 +7,29 @@
   --candle-warm: #C4872A;
   --moon-cold: #4A6FA5;
   --text-primary: #E8E4DC;
-  --text-muted: #7A7470;
+  /* secondary text: still passes APCA Lc 75 on --bg-room; hierarchy comes from size and face, not dimness */
+  --text-muted: #D2CCC3;
   --highlight: #D4A843;
+  /* gold for small text on dark (the frame gold is too dark to read at 11-13px) */
+  --gold-text: #EFD08A;
+  --gold-line: rgba(139, 105, 20, 0.6);
+  --gold-wash: rgba(139, 105, 20, 0.1);
+  --gold-wash-hover: rgba(139, 105, 20, 0.24);
+  --gold-wash-press: rgba(139, 105, 20, 0.36);
+  --ink-scrim: rgba(3, 4, 9, 0.85);
 
   --font-cinzel: var(--font-cinzel);
   --font-inter: var(--font-inter);
   --font-mono: var(--font-space-mono);
 }
 
-*, *::before, *::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+/* In a layer, so Tailwind utilities can override it (unlayered, it silently beat every p-/m- class) */
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
 }
 
 html {
@@ -34,13 +45,6 @@ body {
   width: 100vw;
 }
 
-@media (max-width: 767px) {
-  html, body {
-    overflow: auto;
-    height: auto;
-  }
-}
-
 .gallery-scroll::-webkit-scrollbar {
   display: none;
 }
@@ -54,11 +58,290 @@ body {
   50% { opacity: 0.75; transform: translate(-50%, -50%) scale(1.08); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
+@keyframes breathFade {
+  0% { opacity: 0 }
+  30% { opacity: 1 }
+  80% { opacity: 1 }
+  100% { opacity: 0.2 }
+}
+
+@keyframes caretBlink { 0% { opacity: 1 } 100% { opacity: 0 } }
+
+/* ── Focus visible ───────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 3px;
+}
+
+/* ── Buttons: one component, every state ─────────────── */
+.gallery-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 14px 32px;
+  border: 1px solid var(--gold-line);
+  background: var(--gold-wash);
+  font-family: var(--font-cinzel), serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gold-text);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+.gallery-btn:hover {
+  background: var(--gold-wash-hover);
+  border-color: var(--highlight);
+}
+.gallery-btn:active {
+  background: var(--gold-wash-press);
+}
+.gallery-btn:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 3px;
+}
+.gallery-btn:disabled,
+.gallery-btn[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: var(--gold-wash);
+  border-color: var(--gold-line);
+}
+.gallery-btn--small {
+  padding: 8px 16px;
+  font-family: var(--font-space-mono), monospace;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+/* ── Room I: the entrance painting ───────────────────── */
+.hero-art {
+  position: absolute;
+  inset: 0;
+}
+.hero-copy {
+  position: absolute;
+  inset: 0 0 34% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0 24px;
+  pointer-events: none; /* the painting underneath stays interactive */
+}
+.hero-kicker {
+  /* Cinzel sets lowercase as small caps: it reads engraved without forced caps or wide tracking */
+  font-family: var(--font-cinzel), serif;
+  font-size: clamp(15px, 1.4vw, 19px);
+  font-weight: 600;
+  color: var(--gold-text);
+  letter-spacing: 0.04em;
+  margin-bottom: 16px;
+  text-shadow: 0 1px 12px var(--ink-scrim);
+}
+.hero-name {
+  font-family: var(--font-cinzel), serif;
+  font-size: clamp(30px, 8vw, 128px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  text-shadow: 0 2px 40px var(--ink-scrim);
+}
+.hero-role {
+  margin-top: 20px;
+  font-family: var(--font-cinzel), serif;
+  font-size: clamp(16px, 1.7vw, 22px);
+  font-weight: 600;
+  color: var(--gold-text);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 12px var(--ink-scrim);
+}
+.hero-typer {
+  margin-top: 16px;
+  min-height: 20px;
+  font-family: var(--font-space-mono), monospace;
+  font-size: 14px;
+  color: var(--text-muted);
+  letter-spacing: 0.1em;
+  text-shadow: 0 1px 12px var(--ink-scrim);
+}
+.hero-caret {
+  animation: caretBlink 1s steps(2) infinite;
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 40px;
+  pointer-events: auto;
+}
+.hero-placard {
+  position: absolute;
+  top: 28px;
+  left: 32px;
+  max-width: 300px;
+  padding: 10px 14px;
+  background: var(--ink-scrim);
+  border-left: 2px solid var(--frame-gold);
+}
+.hero-placard-title {
+  font-family: var(--font-cinzel), serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: 0.08em;
+}
+.hero-placard-sub {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+/* ── Room VI: the shore ───────────────────────────────── */
+.shore-breath {
+  position: absolute;
+  top: 22%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  pointer-events: none;
+  font-family: var(--font-space-mono), monospace;
+  font-size: 14px;
+  letter-spacing: 0.35em;
+  color: var(--text-primary);
+}
+.shore-breath span {
+  display: inline-block;
+  animation: breathFade 5s ease-in-out;
+}
+.shore-wall {
+  position: absolute;
+  left: 40px;
+  bottom: 110px;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+.shore-title {
+  font-family: var(--font-cinzel), serif;
+  font-size: clamp(24px, 2.6vw, 36px);
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: 0.06em;
+  text-shadow: 0 2px 18px var(--ink-scrim);
+}
+.shore-copy {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-muted);
+  text-shadow: 0 1px 10px var(--ink-scrim), 0 0 2px var(--ink-scrim);
+}
+.shore-link,
+.shore-back {
+  font-family: var(--font-space-mono), monospace;
+  font-size: 13px;
+  color: var(--gold-text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.shore-link:hover,
+.shore-back:hover {
+  color: var(--text-primary);
+}
+.shore-back {
+  position: absolute;
+  top: 24px;
+  left: 28px;
+}
+
+/* ── Room VII: correspondence ─────────────────────────── */
+.letter-heading {
+  font-family: var(--font-cinzel), serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: 0.08em;
+  margin-bottom: 12px;
+}
+.letter-lede {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+}
+.letter-links {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--gold-line);
+}
+.letter-link {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--gold-line);
+  text-decoration: none;
+  transition: background-color 0.3s ease;
+}
+.letter-link:hover { background: var(--gold-wash); }
+.letter-link:active { background: var(--gold-wash-hover); }
+.letter-link:focus-visible { outline: 2px solid var(--highlight); outline-offset: 2px; }
+.letter-link-label {
+  font-family: var(--font-cinzel), serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gold-text);
+  letter-spacing: 0.04em;
+}
+.letter-link-value {
+  font-size: 14px;
+  color: var(--text-primary);
+}
+.letter-input {
+  width: 100%;
+  padding: 11px 14px;
+  background: var(--ink-scrim);
+  border: 1px solid var(--gold-line);
+  color: var(--text-primary);
+  font-family: var(--font-inter), sans-serif;
+  font-size: 14px;
+}
+.letter-input::placeholder { color: var(--text-muted); opacity: 0.8; }
+.letter-input:hover { border-color: var(--highlight); }
+.letter-input:focus-visible { outline: 2px solid var(--highlight); outline-offset: 1px; }
+.letter-input:disabled { opacity: 0.5; cursor: not-allowed; }
+.letter-sent {
+  padding: 20px;
+  border: 1px solid var(--gold-line);
+  font-family: var(--font-cinzel), serif;
+  font-size: 14px;
+  color: var(--gold-text);
+}
+.letter-error {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--gold-text);
+}
+
+/* ── Rooms: content rows ──────────────────────────────── */
+.room-row {
+  position: relative;
+  z-index: 1; /* above any decorative layer in the room */
 }
 
 /* ── Mobile: vertical stack ─────────────────────────── */
@@ -72,12 +355,11 @@ body {
     flex-direction: column !important;
     overflow-x: hidden !important;
     overflow-y: auto !important;
-    scroll-snap-type: y mandatory !important;
+    scroll-snap-type: y proximity !important;
     height: auto !important;
     min-height: 100dvh;
   }
 
-  #entrance,
   #portrait,
   #archive,
   #projects,
@@ -88,17 +370,56 @@ body {
     scroll-snap-align: start;
     height: auto !important;
   }
+
+  /* full-bleed paintings need a real height, not auto */
+  #entrance,
+  #shore {
+    min-width: 100vw !important;
+    height: 100dvh !important;
+    scroll-snap-align: start;
+  }
+
+  .room-row {
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    height: auto !important;
+    padding: 88px 20px 120px !important;
+    gap: 40px !important;
+  }
+
+  .hero-copy {
+    inset: 0 0 30% 0;
+  }
+  .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+    width: min(100%, 300px);
+    margin-top: 28px;
+  }
+  .hero-placard {
+    display: none;
+  }
+
+  .shore-wall {
+    left: 20px;
+    right: 20px;
+    bottom: 96px;
+  }
+
+  .minimap {
+    gap: 6px !important;
+    padding: 8px 12px !important;
+    bottom: 12px !important;
+  }
+  .minimap-label {
+    display: none;
+  }
 }
 
-/* ── Focus visible ───────────────────────────────────── */
-:focus-visible {
-  outline: 2px solid var(--highlight);
-  outline-offset: 3px;
-}
-
-button:focus-visible,
-a:focus-visible,
-[role="button"]:focus-visible {
-  outline: 2px solid var(--highlight);
-  outline-offset: 3px;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
