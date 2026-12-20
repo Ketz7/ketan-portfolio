@@ -5,7 +5,7 @@ import { ragScene } from './scenes'
 import { forestScene } from './paint/forest'
 import { marineScene } from './paint/marine'
 import { seaScene } from './paint/sea'
-import { masterpieceScene, portraitScene } from './paint/masterpiece'
+import { masterpieceScene } from './paint/masterpiece'
 import { FOREST_CODE, RAG_CODE } from './code'
 
 export const ARTWORKS = {
@@ -28,12 +28,6 @@ export const ARTWORKS = {
     title: 'Retrieval',
     medium: 'Vectors on black, 2026',
     about: 'A question drifts through embedding space; the six nearest chunks light up with their similarity scores.',
-  },
-  portrait: {
-    scene: portraitScene('/paintings/ascii-portrait.jpg'),
-    title: 'The Engineer',
-    medium: 'Text and light, 2026',
-    about: 'A self-portrait in characters. Hover to scramble it.',
   },
   sea: {
     scene: seaScene,

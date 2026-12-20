@@ -6,6 +6,7 @@ import Link from 'next/link'
 import Room from '@/components/Gallery/Room'
 import AsciiGL from '@/components/ascii/gl/AsciiGL'
 import { ARTWORKS } from '@/components/ascii/registry'
+import MumbaiNow from '@/components/Gallery/MumbaiNow'
 
 const SKILLS = [
   'Python · FastAPI · Backend',
@@ -61,6 +62,8 @@ export default function EntranceHall() {
           <Link href="/blog" className="gallery-btn">[ Read the Blog ]</Link>
         </div>
       </div>
+
+      <MumbaiNow />
 
       <div className="hero-placard">
         <p className="hero-placard-title">{ARTWORKS.marine.title}</p>

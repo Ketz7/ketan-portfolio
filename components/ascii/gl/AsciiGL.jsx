@@ -46,7 +46,8 @@ export default function AsciiGL({
       dpr = Math.min(window.devicePixelRatio || 1, 2)
       const w = wrap.clientWidth, h = wrap.clientHeight
       if (!w || !h) return
-      const fs = w < 520 ? Math.max(7, fontSize - 2) : fontSize
+      // narrow screens get a slightly finer grid, but never coarser than asked for
+      const fs = w < 520 ? Math.min(fontSize, Math.max(7, fontSize - 2)) : fontSize
       cellW = fs * 0.62
       cellH = fs * 1.08
       cols = Math.max(12, Math.floor(w / cellW))

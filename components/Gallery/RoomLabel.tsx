@@ -1,4 +1,5 @@
-export default function RoomLabel({ number, title }: { number: string; title: string }) {
+export default function RoomLabel({ number, title, tone = 'gallery' }: { number: string; title: string; tone?: 'gallery' | 'paper' }) {
+  const paper = tone === 'paper'
   return (
     <div
       aria-hidden="true"
@@ -17,11 +18,11 @@ export default function RoomLabel({ number, title }: { number: string; title: st
           fontFamily: 'var(--font-cinzel), serif',
           fontSize: '12px',
           fontWeight: 600,
-          color: 'var(--text-muted)',
+          color: paper ? 'var(--ink-soft)' : 'var(--text-muted)',
           letterSpacing: '0.3em',
           textTransform: 'uppercase',
           whiteSpace: 'nowrap',
-          textShadow: '0 1px 10px var(--ink-scrim)',
+          textShadow: paper ? 'none' : '0 1px 10px var(--ink-scrim)',
         }}
       >
         {number} · {title}

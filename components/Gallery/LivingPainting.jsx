@@ -16,25 +16,33 @@ export default function LivingPainting({ art, width, height, fontSize = 9, onCli
   const [open, setOpen] = useState(false)
   const [stats, setStats] = useState({ fps: null, hud: '' })
   const onStats = useCallback((s) => setStats((o) => ({ fps: s.fps ?? o.fps, hud: s.hud ?? o.hud })), [])
+  // only a button when clicking does something: a custom action, or a panel with the piece's source
+  const hasPanel = !onClick && !!work.code
+  const clickable = !!onClick || hasPanel
   const handleClick = onClick || (() => setOpen(true))
+  const buttonProps = clickable
+    ? {
+        role: 'button',
+        tabIndex: 0,
+        'aria-label': `Open ${work.title}`,
+        onClick: handleClick,
+        onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleClick() } },
+      }
+    : { role: 'img', 'aria-label': `${work.title}, ${work.medium}` }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
       <div
-        role="button"
-        tabIndex={0}
-        aria-label={`Open ${work.title}`}
-        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleClick() } }}
+        {...buttonProps}
         style={{
           padding: '14px',
           background: 'linear-gradient(135deg, #A07830 0%, #6B4F10 25%, #C09040 50%, #6B4F10 75%, #A07830 100%)',
           boxShadow: '0 0 40px rgba(196,135,42,0.3), 0 8px 32px rgba(0,0,0,0.8)',
-          cursor: 'pointer',
+          cursor: clickable ? 'pointer' : 'default',
           transition: 'box-shadow 0.5s ease',
         }}
         onMouseEnter={(e) => { e.currentTarget.style.boxShadow = '0 0 60px rgba(196,135,42,0.5), 0 8px 32px rgba(0,0,0,0.8)' }}
         onMouseLeave={(e) => { e.currentTarget.style.boxShadow = '0 0 40px rgba(196,135,42,0.3), 0 8px 32px rgba(0,0,0,0.8)' }}
-        onClick={handleClick}
       >
         <div style={{ padding: '6px', background: 'linear-gradient(135deg, #4A3008, #8B6020, #4A3008)' }}>
           <div style={{ width, height, position: 'relative', boxShadow: 'inset 0 0 18px rgba(0,0,0,0.6)' }}>
@@ -50,7 +58,7 @@ export default function LivingPainting({ art, width, height, fontSize = 9, onCli
         </div>
       )}
 
-      {!onClick && (
+      {hasPanel && (
         <PaintingPanel isOpen={open} onClose={() => setOpen(false)} title={work.title}>
           <p style={{ fontSize: '15px', lineHeight: 1.75, marginBottom: '18px' }}>{work.about}</p>
           <p style={{ fontSize: '13px', color: 'var(--candle-warm)', fontStyle: 'italic', marginBottom: '24px' }}>{work.medium}</p>

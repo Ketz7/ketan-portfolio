@@ -1,22 +1,56 @@
 'use client'
 
+// Room III · The Archive — the career as an exhibition along a timeline, oldest to now.
+// Every exhibit is the same size; the headline number and the key points are on the wall,
+// the full entry is one optional click away.
 import { useState } from 'react'
 import Room from '@/components/Gallery/Room'
 import PaintingPanel from '@/components/Gallery/PaintingPanel'
-import CandleGlow from '@/components/ui/CandleGlow'
 import RoomLabel from '@/components/Gallery/RoomLabel'
 import AsciiGL from '@/components/ascii/gl/AsciiGL'
 import { MASTERPIECES } from '@/components/ascii/registry'
 
 const JOBS = [
   {
+    id: 'radius',
+    years: '2020–21',
+    role: 'Integrations Engineer',
+    org: 'Radius',
+    where: 'Proptech · India',
+    persona: 'The Builder, after Van Gogh’s Starry Night',
+    art: 'starry' as const,
+    metric: '10,000s',
+    metricLabel: 'of real-estate agents served by APIs I built and scaled',
+    bullets: [
+      'Built and scaled REST APIs (FastAPI, Flask, Laravel) serving tens of thousands of real-estate agents nationally.',
+      'Led analytics adoption across 100+ internal users; reduced costs via system re-architecture and containerised deployments.',
+    ],
+  },
+  {
+    id: 'blkbox',
+    years: '2022',
+    role: 'Software Engineer',
+    org: 'Blkbox.ai',
+    where: 'AI advertising · USA · remote contract',
+    persona: 'The Strategist, after Monet’s Water Lilies',
+    art: 'lilies' as const,
+    metric: '$2M+',
+    metricLabel: 'a month in ad spend run through the ML allocation I optimised',
+    bullets: [
+      'Optimised ML-based allocation algorithms managing $2M+/month ad spend; improved campaign ROI through smarter budget distribution.',
+      'Built production ML serving infrastructure with monitoring, alerting, and full CI/CD automation.',
+    ],
+  },
+  {
     id: 'factset',
-    frameLabel: 'The Analyst',
-    frameSubLabel: 'FactSet Research Systems, 2022–present',
-    panelTitle: 'FactSet — Senior Software Engineer',
-    large: true,
+    years: '2022–now',
+    role: 'Senior Software Engineer',
+    org: 'FactSet',
+    where: 'Financial data · S&P 500',
+    persona: 'The Analyst, after Vermeer’s Geographer',
     art: 'geographer' as const,
-    note: 'S&P 500 · 11,000+ employees globally',
+    metric: '300k',
+    metricLabel: 'credential requests a day on the platform I built',
     bullets: [
       'Built FastAPI + Redis + AWS Secrets Manager platform handling 300k+ credential requests/day — reduced security incidents and latency.',
       'Developed RAG-based semantic search over thousands of financial documents; improved retrieval accuracy by 45%, reducing analyst research time significantly.',
@@ -26,64 +60,9 @@ const JOBS = [
       'Mentored 5 junior engineers; introduced code review standards, testing requirements, and documentation practices adopted team-wide.',
     ],
   },
-  {
-    id: 'blkbox',
-    frameLabel: 'The Strategist',
-    frameSubLabel: 'Blkbox.ai, Remote Contract 2022',
-    panelTitle: 'Blkbox.ai — Software Engineer',
-    large: false,
-    art: 'lilies' as const,
-    note: 'AI advertising startup · USA · Remote contract',
-    bullets: [
-      'Optimised ML-based allocation algorithms managing $2M+/month ad spend; improved campaign ROI through smarter budget distribution.',
-      'Built production ML serving infrastructure with monitoring, alerting, and full CI/CD automation.',
-    ],
-  },
-  {
-    id: 'radius',
-    frameLabel: 'The Builder',
-    frameSubLabel: 'Radius, India 2020–2021',
-    panelTitle: 'Radius — Integrations Engineer',
-    large: false,
-    art: 'starry' as const,
-    note: 'Indian proptech platform',
-    bullets: [
-      'Built and scaled REST APIs (FastAPI, Flask, Laravel) serving tens of thousands of real-estate agents nationally.',
-      'Led analytics adoption across 100+ internal users; reduced costs via system re-architecture and containerised deployments.',
-    ],
-  },
 ]
 
-function JobFrame({ job, onClick }: { job: typeof JOBS[0]; onClick: () => void }) {
-  const w = job.large ? 'clamp(200px, 20vw, 300px)' : 'clamp(140px, 14vw, 220px)'
-  const h = job.large ? 'clamp(260px, 26vw, 390px)' : 'clamp(180px, 18vw, 290px)'
-
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', cursor: 'pointer' }}
-      onClick={onClick} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter') onClick() }}
-      aria-label={`Open ${job.panelTitle}`}>
-      <div style={{
-        padding: '12px',
-        background: 'linear-gradient(135deg, #A07830 0%, #6B4F10 25%, #C09040 50%, #6B4F10 75%, #A07830 100%)',
-        boxShadow: '0 0 30px rgba(196,135,42,0.2), 0 8px 32px rgba(0,0,0,0.8)',
-        transition: 'box-shadow 0.4s ease',
-      }}
-        onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.boxShadow = '0 0 50px rgba(196,135,42,0.45), 0 8px 32px rgba(0,0,0,0.8)' }}
-        onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.boxShadow = '0 0 30px rgba(196,135,42,0.2), 0 8px 32px rgba(0,0,0,0.8)' }}
-      >
-        <div style={{ padding: '5px', background: 'linear-gradient(135deg, #4A3008, #8B6020, #4A3008)' }}>
-          <div style={{ width: w, height: h, overflow: 'hidden', position: 'relative' }}>
-            <AsciiGL scene={MASTERPIECES[job.art]} fontSize={job.large ? 7 : 6} className="w-full h-full" />
-          </div>
-        </div>
-      </div>
-      <div style={{ marginTop: '10px', textAlign: 'center', padding: '7px 14px', background: 'rgba(12,12,20,0.8)', border: '1px solid rgba(139,105,20,0.3)', maxWidth: '220px' }}>
-        <p style={{ fontFamily: 'var(--font-cinzel), serif', fontSize: '12px', fontWeight: 600, color: 'var(--text-primary)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>{job.frameLabel}</p>
-        <p style={{ fontFamily: 'var(--font-inter), sans-serif', fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>{job.frameSubLabel}</p>
-      </div>
-    </div>
-  )
-}
+const ON_WALL = 2 // bullets shown on the wall; the rest live in the full entry
 
 export default function Archive() {
   const [openJob, setOpenJob] = useState<string | null>(null)
@@ -91,33 +70,45 @@ export default function Archive() {
 
   return (
     <Room id="archive">
-      <CandleGlow x="50%" y="46%" intensity={0.9} />
       <RoomLabel number="Room III" title="The Archive" />
 
-      <div
-        className="room-row"
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          height: '100%',
-          gap: 'clamp(24px, 4vw, 56px)',
-          padding: '60px 48px 80px',
-        }}
-      >
-        {JOBS.map((job) => (
-          <JobFrame key={job.id} job={job} onClick={() => setOpenJob(job.id)} />
-        ))}
+      <div className="room-row archive-row">
+        <ol className="archive-line">
+          {JOBS.map((job, i) => (
+            <li key={job.id} className="exhibit">
+              <p className="exhibit-years">
+                <span className={i === JOBS.length - 1 ? 'exhibit-node exhibit-node--now' : 'exhibit-node'} aria-hidden="true" />
+                {job.years}
+              </p>
+              <div className="exhibit-art" role="img" aria-label={job.persona}>
+                <AsciiGL scene={MASTERPIECES[job.art]} fontSize={6} className="w-full h-full" />
+              </div>
+              <p className="exhibit-persona">{job.persona}</p>
+              <h3 className="exhibit-role">{job.role}</h3>
+              <p className="exhibit-org">{job.org} · {job.where}</p>
+              <p className="exhibit-metric">
+                <span className="exhibit-metric-num">{job.metric}</span>
+                <span className="exhibit-metric-label">{job.metricLabel}</span>
+              </p>
+              <ul className="exhibit-points">
+                {job.bullets.slice(0, ON_WALL).map((b) => <li key={b}>{b}</li>)}
+              </ul>
+              {job.bullets.length > ON_WALL && (
+                <button type="button" className="exhibit-more" onClick={() => setOpenJob(job.id)}>
+                  Read the full entry ({job.bullets.length} points)
+                </button>
+              )}
+            </li>
+          ))}
+        </ol>
       </div>
 
       {active && (
-        <PaintingPanel isOpen={!!openJob} onClose={() => setOpenJob(null)} title={active.panelTitle}>
-          <p style={{ color: 'var(--candle-warm)', fontSize: '12px', letterSpacing: '0.1em', fontFamily: 'var(--font-cinzel), serif', textTransform: 'uppercase', marginBottom: '16px' }}>
-            {active.note}
-          </p>
+        <PaintingPanel isOpen={openJob !== null} onClose={() => setOpenJob(null)} title={`${active.org} — ${active.role}`}>
+          <p style={{ color: 'var(--gold-text)', fontSize: '14px', marginBottom: '16px' }}>{active.years} · {active.where}</p>
           <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            {active.bullets.map((b, i) => (
-              <li key={i} style={{ paddingLeft: '16px', borderLeft: '2px solid rgba(196,135,42,0.4)', fontSize: '14px', lineHeight: 1.7, color: 'var(--text-primary)' }}>{b}</li>
+            {active.bullets.map((b) => (
+              <li key={b} style={{ paddingLeft: '16px', borderLeft: '2px solid var(--gold-line)', fontSize: '15px', lineHeight: 1.7, color: 'var(--text-primary)' }}>{b}</li>
             ))}
           </ul>
         </PaintingPanel>

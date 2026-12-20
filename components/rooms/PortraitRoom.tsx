@@ -1,80 +1,65 @@
 'use client'
 
-import { useState } from 'react'
+// Room II · The Portrait — who he is, at a glance. The facts an EU hiring team looks for first
+// (where, what, how long, right to work) are on the wall, not behind a click.
 import Room from '@/components/Gallery/Room'
-import PaintingPanel from '@/components/Gallery/PaintingPanel'
 import CandleGlow from '@/components/ui/CandleGlow'
 import RoomLabel from '@/components/Gallery/RoomLabel'
-import LivingPainting from '@/components/Gallery/LivingPainting'
+import Image from 'next/image'
+
+const FACTS = [
+  { term: 'Based in', value: 'Mumbai, India (IST, UTC+5:30)' },
+  { term: 'Experience', value: '5+ years · backend, cloud, data and GenAI' },
+  { term: 'Currently', value: 'Senior Software Engineer, FactSet' },
+  { term: 'Education', value: 'BEng (Hons), Northumbria University, UK' },
+  { term: 'Looking for', value: 'Roles with EU teams, relocating or remote' },
+  { term: 'Right to work', value: 'Visa sponsorship required' },
+]
 
 export default function PortraitRoom() {
-  const [open, setOpen] = useState(false)
-
   return (
     <Room id="portrait">
-      <CandleGlow x="42%" y="48%" intensity={1.2} />
-      <RoomLabel number="Room II" title="The Portrait Room" />
+      <CandleGlow x="32%" y="48%" intensity={1.1} />
+      <RoomLabel number="Room II" title="The Portrait" />
 
-      <div
-        className="room-row"
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          height: '100%',
-          gap: 'clamp(40px, 6vw, 100px)',
-          padding: '60px 48px 80px',
-        }}
-      >
-        {/* Living portrait: drawn in characters, scrambles under the cursor */}
-        <LivingPainting
-          art="portrait"
-          width="clamp(220px, 22vw, 320px)"
-          height="clamp(280px, 28vw, 420px)"
-          fontSize={7}
-          onClick={() => setOpen(true)}
-        />
+      <div className="room-row portrait-row">
+        {/* the real photograph, colour-graded once at build time (see .work/enhance.mjs, kept out of git) */}
+        <figure className="portrait-figure">
+          <div className="portrait-frame">
+            <div className="portrait-photo">
+              <Image
+                src="/portrait/ketan.webp"
+                alt="Ketan Maurya, head and shoulders, looking at the camera"
+                fill
+                sizes="(max-width: 767px) 80vw, 380px"
+                priority={false}
+                style={{ objectFit: 'cover' }}
+              />
+            </div>
+          </div>
+          <figcaption className="portrait-placard">
+            <span className="portrait-placard-title">Ketan Maurya</span>
+            <span className="portrait-placard-sub">Photograph, Mumbai</span>
+          </figcaption>
+        </figure>
 
-        {/* Wall text */}
-        <div style={{ maxWidth: '340px' }}>
-          <h2
-            style={{
-              fontFamily: 'var(--font-cinzel), serif',
-              fontSize: 'clamp(22px, 3vw, 38px)',
-              color: 'var(--text-primary)',
-              letterSpacing: '0.08em',
-              marginBottom: '20px',
-              lineHeight: 1.2,
-            }}
-          >
-            The Portrait Room
-          </h2>
-          <div style={{ width: '40px', height: '1px', background: 'var(--frame-gold)', marginBottom: '20px', opacity: 0.6 }} aria-hidden="true" />
-          <p style={{ fontFamily: 'var(--font-inter), sans-serif', fontSize: '15px', color: 'var(--text-muted)', lineHeight: 1.75 }}>
-            Drawn in characters from a photograph. Hover to scramble it, click it to read the story behind the engineer.
+        <div className="portrait-wall">
+          <h2 className="portrait-title">I build the systems that quietly carry the weight.</h2>
+          <p className="portrait-copy">
+            Credential platforms handling 300,000 requests a day, pipelines that cut infrastructure costs by 80%,
+            and RAG search that actually works in production, not just in demos. I care about craft, calm
+            engineering and things that last.
           </p>
+          <dl className="portrait-facts">
+            {FACTS.map((f) => (
+              <div key={f.term} className="portrait-fact">
+                <dt>{f.term}</dt>
+                <dd>{f.value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </div>
-
-      <PaintingPanel isOpen={open} onClose={() => setOpen(false)} title="About Ketan">
-        <p style={{ marginBottom: '20px', fontSize: '15px', lineHeight: 1.75 }}>
-          I&apos;m a Senior Software Engineer based in India, with a degree from Northumbria University in the UK.
-          I&apos;ve spent the last 5+ years building systems that quietly do a lot of heavy lifting — credential
-          platforms handling 300,000 requests a day, pipelines that cut infrastructure costs by 80%, search
-          engines that surface the right document from thousands.
-        </p>
-        <p style={{ marginBottom: '20px', fontSize: '15px', lineHeight: 1.75 }}>
-          My background spans backend engineering, cloud infrastructure, data pipelines, and more recently
-          GenAI — building RAG systems that actually work in production, not just demos.
-        </p>
-        <p style={{ marginBottom: '20px', fontSize: '15px', lineHeight: 1.75 }}>
-          I&apos;m open to relocating or working remotely with EU-based teams.
-          I&apos;m drawn to companies that care about craft, move thoughtfully, and build things that last.
-        </p>
-        <p style={{ fontSize: '14px', color: 'var(--candle-warm)', fontStyle: 'italic' }}>
-          Visa sponsorship required.
-        </p>
-      </PaintingPanel>
     </Room>
   )
 }

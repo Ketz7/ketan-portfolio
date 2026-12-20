@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Cinzel, Inter, Space_Mono } from 'next/font/google'
+import { Cinzel, Inter, Newsreader, Space_Mono } from 'next/font/google'
 import './globals.css'
 
 const cinzel = Cinzel({
@@ -20,6 +20,14 @@ const spaceMono = Space_Mono({
   weight: ['400', '700'],
 })
 
+// the letter in the last room is set in a book serif, with a real italic
+const newsreader = Newsreader({
+  variable: '--font-newsreader',
+  subsets: ['latin'],
+  weight: ['400', '500'],
+  style: ['normal', 'italic'],
+})
+
 export const metadata: Metadata = {
   title: 'Ketan Maurya — Software Engineer',
   description: 'Senior Software Engineer specialising in Python, backend systems, cloud infrastructure, and GenAI. Open to roles.',
@@ -28,7 +36,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${cinzel.variable} ${inter.variable} ${spaceMono.variable}`}>
+      <body className={`${cinzel.variable} ${inter.variable} ${spaceMono.variable} ${newsreader.variable}`}>
         {children}
       </body>
     </html>

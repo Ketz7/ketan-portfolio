@@ -1,7 +1,9 @@
 // components/ascii/paint/sea.js
 // "The Shore" — a resting sea at moonrise. Built to be watched, not played with:
 // the tide comes in as you breathe in and draws back as you breathe out (10 s),
-// the moon lays a path of light to your feet, now and then a ship passes on the horizon.
+// the moon lays a path of light to your feet, and a small cast passes by (see ./shoreCast).
+
+import { createCast, stepCast } from './shoreCast'
 
 export const BREATH = 10 // seconds, shared with the caption and the sound
 
@@ -51,7 +53,7 @@ export const seaScene = {
     const L = Math.min(W, H)
     const stars = Array.from({ length: Math.round(W * H * 0.0006) }, () => ({ x: rnd() * W, y: rnd() * H * HZ * 0.8, a: 0.25 + rnd() * 0.5, ph: rnd() * 6.28 }))
     const streaks = Array.from({ length: 5 }, () => ({ x: rnd() * W, y: H * (HZ - 0.03 - rnd() * 0.14), w: W * (0.18 + rnd() * 0.3), h: H * (0.004 + rnd() * 0.006), v: W * (0.002 + rnd() * 0.003) }))
-    return { L, W, H, stars, streaks, ship: { x: -0.1, next: 4 }, birds: null, nextBirds: 18, breath: 0, rows: 0 }
+    return { L, W, H, stars, streaks, cast: createCast(SHORE), breath: 0, rows: 0 }
   },
 
   paint(ctx, W, H, t, s, _input, dt) {
@@ -127,17 +129,6 @@ export const seaScene = {
     }
     ctx.globalCompositeOperation = 'source-over'
 
-    // a ship crosses the horizon every so often
-    const sh = s.ship
-    if (sh.x < 0) { sh.next -= dt; if (sh.next <= 0) sh.x = 0 }
-    else {
-      sh.x += dt * 0.006
-      const x = sh.x * W, y = hz - 1.5
-      ctx.fillStyle = '#d8d2c0'; ctx.fillRect(x, y, 3, 1.2)
-      if (Math.sin(t * 3) > 0.3) { ctx.fillStyle = '#ff6a4a'; ctx.fillRect(x + 3, y - 1, 1.2, 1.2) }
-      if (sh.x > 1.02) { sh.x = -0.1; sh.next = 40 + Math.random() * 40 }
-    }
-
     // ---- beach: wet sand mirrors the sky, dry sand above the tide line
     const sand = ctx.createLinearGradient(0, footY, 0, H)
     sand.addColorStop(0, '#3a3044')
@@ -201,28 +192,17 @@ export const seaScene = {
     return undefined
   },
 
-  // stars and, rarely, a few birds, written straight into the grid
+  // stars and the little cast (ship, joggers, fish, crab, gulls), written straight into the grid
   post(cells, _soft, cols, rows, s, t) {
     s.rows = rows
     const dt = Math.min(0.1, Math.max(0, t - (s.lastPost ?? t))); s.lastPost = t
     drawStars(cells, cols, rows, s, t)
-    if (!s.birds) {
-      s.nextBirds -= dt
-      if (s.nextBirds <= 0) {
-        const y = 0.12 + Math.random() * 0.22
-        s.birds = [0, 1, 2].map((k) => ({ x: -2 - k * 3, y: y + k * 0.025, ph: k }))
-      }
-      return
-    }
-    for (const bd of s.birds) {
-      bd.x += dt * cols * 0.025
-      const x = Math.floor(bd.x), y = Math.floor(bd.y * rows + Math.sin(t * 1.5 + bd.ph) * 0.6)
-      if (x < 0 || x >= cols || y < 0 || y >= rows) continue
+    const put = (x, y, r, g, b, ch) => {
+      if (x < 0 || y < 0 || x >= cols || y >= rows) return
       const i = (y * cols + x) * 4
-      cells[i] = 200; cells[i + 1] = 196; cells[i + 2] = 210
-      cells[i + 3] = Math.sin(t * 6 + bd.ph) > 0 ? 118 : 45 // 'v' wings down, '-' gliding
+      cells[i] = r; cells[i + 1] = g; cells[i + 2] = b; cells[i + 3] = ch
     }
-    if (s.birds.every((bd) => bd.x > cols)) { s.birds = null; s.nextBirds = 30 + Math.random() * 40 }
+    stepCast(put, s.cast, cols, rows, Math.floor(HZ * rows) - 1, SHORE + 0.06 * s.breath, t, dt)
   },
 
   hud(s) {
