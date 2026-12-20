@@ -6,6 +6,10 @@ interface MermaidChartProps {
   chart: string
 }
 
+// Mermaid can't read CSS variables, so the gallery tokens are resolved at render time.
+const token = (name: string, fallback: string) =>
+  getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback
+
 export default function MermaidChart({ chart }: MermaidChartProps) {
   const ref = useRef<HTMLDivElement>(null)
 
@@ -16,14 +20,16 @@ export default function MermaidChart({ chart }: MermaidChartProps) {
       const mermaid = (await import('mermaid')).default
       mermaid.initialize({
         startOnLoad: false,
+        securityLevel: 'strict', // mermaid sanitises labels and strips interactivity
         theme: 'dark',
         themeVariables: {
-          primaryColor: '#242424',
-          primaryTextColor: '#C8C8C8',
-          primaryBorderColor: '#4ECDC4',
-          lineColor: '#4ECDC4',
-          secondaryColor: '#1a1a1a',
-          tertiaryColor: '#1e1e1e',
+          primaryColor: token('--code-bg', '#14141E'),
+          primaryTextColor: token('--text-primary', '#E8E4DC'),
+          primaryBorderColor: token('--highlight', '#D4A843'),
+          lineColor: token('--highlight', '#D4A843'),
+          secondaryColor: token('--bg-room', '#0C0C14'),
+          tertiaryColor: token('--bg-floor', '#080810'),
+          fontFamily: 'var(--font-space-mono), monospace',
         },
       })
 
@@ -31,11 +37,18 @@ export default function MermaidChart({ chart }: MermaidChartProps) {
       try {
         const { svg } = await mermaid.render(id, chart)
         if (!cancelled && ref.current) {
-          ref.current.innerHTML = svg
+          // parse as XML (no HTML parsing, no script execution) and adopt only the <svg> element
+          const doc = new DOMParser().parseFromString(svg, 'image/svg+xml')
+          const root = doc.documentElement
+          if (root.nodeName.toLowerCase() === 'svg') ref.current.replaceChildren(document.importNode(root, true))
         }
       } catch {
+        // show the source as plain text, never as HTML
         if (!cancelled && ref.current) {
-          ref.current.innerHTML = `<pre style="color:#FF6B6B;font-size:0.75rem;padding:0.5rem">${chart}</pre>`
+          const pre = document.createElement('pre')
+          pre.className = 'essay-diagram-error'
+          pre.textContent = chart
+          ref.current.replaceChildren(pre)
         }
       }
     }
@@ -44,18 +57,5 @@ export default function MermaidChart({ chart }: MermaidChartProps) {
     return () => { cancelled = true }
   }, [chart])
 
-  return (
-    <div
-      ref={ref}
-      style={{
-        background: '#1e1e1e',
-        border: '1px solid #2a2a2a',
-        borderRadius: '6px',
-        padding: '1rem',
-        marginBottom: '1.25rem',
-        overflowX: 'auto',
-        minHeight: '80px',
-      }}
-    />
-  )
+  return <div ref={ref} className="essay-diagram" />
 }

@@ -1,12 +1,11 @@
 // components/ascii/registry.js
 // Every living painting in the gallery: the scene, its "source", and its placard.
 // Scene objects are created once here so their identity is stable across renders.
-import { ragScene } from './scenes'
 import { forestScene } from './paint/forest'
 import { marineScene } from './paint/marine'
 import { seaScene } from './paint/sea'
 import { masterpieceScene } from './paint/masterpiece'
-import { FOREST_CODE, RAG_CODE } from './code'
+import { FOREST_CODE } from './code'
 
 export const ARTWORKS = {
   marine: {
@@ -22,13 +21,6 @@ export const ARTWORKS = {
     medium: 'Code in gouache, 2026',
     about: 'A traveller walks through a winter dusk, cigarette in hand, the smoke climbing in one long thread. Move your cursor over the canvas and you become the wind: the smoke and snow bend around you.',
   },
-  rag: {
-    scene: ragScene,
-    code: RAG_CODE,
-    title: 'Retrieval',
-    medium: 'Vectors on black, 2026',
-    about: 'A question drifts through embedding space; the six nearest chunks light up with their similarity scores.',
-  },
   sea: {
     scene: seaScene,
     title: 'The Shore',
@@ -43,5 +35,4 @@ export const MASTERPIECES = {
   geographer: masterpieceScene('/paintings/geographer.webp', { name: 'geographer.py', box: [0.05, 0, 0.95, 1], filter: 'brightness(1.45) contrast(1.2) saturate(1.1)' }),
   lilies: masterpieceScene('/paintings/water-lilies.webp', { name: 'lilies.py', box: [0.1, 0.1, 0.9, 0.9], filter: 'contrast(2.1) brightness(0.95) saturate(1.5)' }),
   starry: masterpieceScene('/paintings/starry-night.webp', { name: 'starry_night.py' }),
-  cafe: masterpieceScene('/paintings/night-cafe.webp', { name: 'night_cafe.py' }),
 }

@@ -7,20 +7,21 @@ import Minimap from '@/components/Gallery/Minimap'
 import EntranceHall from '@/components/rooms/EntranceHall'
 import PortraitRoom from '@/components/rooms/PortraitRoom'
 import Archive from '@/components/rooms/Archive'
-import ProjectGallery from '@/components/rooms/ProjectGallery'
+import Lookbook from '@/components/rooms/Lookbook'
 import Study from '@/components/rooms/Study'
 import Shore from '@/components/rooms/Shore'
 import Correspondence from '@/components/rooms/Correspondence'
 
+// tone: the minimap follows the room it sits over (the runway and the airmail paper are bright)
 const ROOMS = [
-  { id: 'entrance', label: 'Entrance' },
-  { id: 'portrait', label: 'Portrait' },
-  { id: 'archive', label: 'Archive' },
-  { id: 'projects', label: 'Gallery' },
-  { id: 'study', label: 'Study' },
-  { id: 'shore', label: 'Shore' },
-  { id: 'contact', label: 'Contact' },
-]
+  { id: 'entrance', label: 'Entrance', tone: 'dark' },
+  { id: 'portrait', label: 'Portrait', tone: 'dark' },
+  { id: 'archive', label: 'Archive', tone: 'dark' },
+  { id: 'projects', label: 'Lookbook', tone: 'light' },
+  { id: 'study', label: 'Study', tone: 'dark' },
+  { id: 'shore', label: 'Shore', tone: 'dark' },
+  { id: 'contact', label: 'Contact', tone: 'light' },
+] as const
 
 export default function Home() {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -74,12 +75,12 @@ export default function Home() {
         <EntranceHall />
         <PortraitRoom />
         <Archive />
-        <ProjectGallery />
+        <Lookbook />
         <Study />
         <Shore />
         <Correspondence />
       </GalleryContainer>
-      <Minimap rooms={ROOMS} activeRoom={activeRoom} onNavigate={navigateTo} />
+      <Minimap rooms={[...ROOMS]} activeRoom={activeRoom} onNavigate={navigateTo} tone={ROOMS[activeRoom].tone} />
     </main>
   )
 }

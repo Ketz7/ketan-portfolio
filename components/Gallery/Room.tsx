@@ -5,8 +5,8 @@ import Vignette from '@/components/ui/Vignette'
 interface RoomProps {
   children: React.ReactNode
   id: string
-  /** 'gallery' = the dark candlelit room; 'paper' = a bright sheet with no gallery dressing */
-  tone?: 'gallery' | 'paper'
+  /** 'gallery' = the dark candlelit room; 'paper' = airmail paper; 'runway' = stark white show space */
+  tone?: 'gallery' | 'paper' | 'runway'
 }
 
 const GALLERY_BG: React.CSSProperties = {
@@ -19,7 +19,8 @@ const GALLERY_BG: React.CSSProperties = {
 }
 
 export default function Room({ children, id, tone = 'gallery' }: RoomProps) {
-  const paper = tone === 'paper'
+  const paper = tone !== 'gallery' // the bright rooms skip the gallery dressing
+  const BRIGHT_BG = { paper: 'var(--paper)', runway: 'var(--runway-white)' } as const
   return (
     <div
       id={id}
@@ -29,7 +30,7 @@ export default function Room({ children, id, tone = 'gallery' }: RoomProps) {
         height: '100dvh',
         scrollSnapAlign: 'start',
         overflow: 'hidden',
-        ...(paper ? { backgroundColor: 'var(--paper)' } : GALLERY_BG),
+        ...(tone === 'gallery' ? GALLERY_BG : { backgroundColor: BRIGHT_BG[tone] }),
       }}
     >
       {!paper && (

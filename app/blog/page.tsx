@@ -1,65 +1,35 @@
+import type { Metadata } from 'next'
 import { getAllPosts } from '@/lib/blog'
-import BlogNav from '@/components/blog/BlogNav'
 import BlogCard from '@/components/blog/BlogCard'
+import ReadingRoomNav from '@/components/blog/ReadingRoomNav'
 
-export const metadata = {
-  title: 'Writing — Ketan Maurya',
-  description: 'Thoughts on backend engineering, distributed systems, and Python.',
+export const metadata: Metadata = {
+  title: 'The Reading Room — Ketan Maurya',
+  description: 'Essays on the systems I have built and what they taught me.',
 }
 
 export default async function BlogPage() {
   const posts = await getAllPosts()
 
   return (
-    <div style={{
-      minHeight: '100vh',
-      background: '#0a0a0a',
-      color: '#E8E4DC',
-    }}>
-      <BlogNav />
-
-      <main style={{
-        maxWidth: '720px',
-        margin: '0 auto',
-        padding: 'clamp(2rem, 5vw, 4rem) clamp(1rem, 4vw, 2rem)',
-      }}>
-        {/* Heading */}
-        <div style={{ marginBottom: '48px' }}>
-          <p style={{
-            fontFamily: 'var(--font-space-mono), monospace',
-            fontSize: '11px',
-            color: '#4ECDC4',
-            letterSpacing: '0.3em',
-            textTransform: 'uppercase',
-            marginBottom: '12px',
-          }}>
-            Writing
+    <div className="rr">
+      <ReadingRoomNav />
+      <main className="rr-index">
+        <header className="rr-index-head">
+          <p className="rr-kicker">Annex to the gallery</p>
+          <h1 className="rr-index-title">From the engineer&apos;s desk</h1>
+          <p className="rr-index-lede">
+            Essays on the systems I have built, and what they taught me. Written slowly, for people who build things that have to work at 2 AM.
           </p>
-          <h1 style={{
-            fontFamily: 'var(--font-cinzel), serif',
-            fontSize: 'clamp(28px, 5vw, 44px)',
-            fontWeight: 700,
-            color: '#E8E4DC',
-            letterSpacing: '0.06em',
-            lineHeight: 1.15,
-          }}>
-            From the Engineer&apos;s Desk
-          </h1>
-          <div style={{
-            width: '48px',
-            height: '1px',
-            background: '#8B6914',
-            marginTop: '20px',
-            opacity: 0.6,
-          }} />
+        </header>
+
+        <div className="rr-entries">
+          {posts.map((post, i) => <BlogCard key={post.slug} post={post} priority={i === 0} />)}
         </div>
 
-        {/* Post list */}
-        <div>
-          {posts.map(post => (
-            <BlogCard key={post.slug} post={post} />
-          ))}
-        </div>
+        <p className="rr-index-note">
+          {posts.length === 1 ? 'One essay on the wall so far. The next one is being written.' : `${posts.length} essays on the wall.`}
+        </p>
       </main>
     </div>
   )
