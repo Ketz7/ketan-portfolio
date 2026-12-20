@@ -4,6 +4,7 @@ import { useRef, useState, useEffect } from 'react'
 import GrainOverlay from '@/components/ui/GrainOverlay'
 import GalleryContainer from '@/components/Gallery/GalleryContainer'
 import Minimap from '@/components/Gallery/Minimap'
+import RoomDoors from '@/components/Gallery/RoomDoors'
 import EntranceHall from '@/components/rooms/EntranceHall'
 import PortraitRoom from '@/components/rooms/PortraitRoom'
 import Archive from '@/components/rooms/Archive'
@@ -12,15 +13,16 @@ import Study from '@/components/rooms/Study'
 import Shore from '@/components/rooms/Shore'
 import Correspondence from '@/components/rooms/Correspondence'
 
-// tone: the minimap follows the room it sits over (the runway and the airmail paper are bright)
+// label: the minimap; title: the doors ("Next: The Archive");
+// tone: the minimap and doors follow the room they sit over (the runway and the airmail paper are bright)
 const ROOMS = [
-  { id: 'entrance', label: 'Entrance', tone: 'dark' },
-  { id: 'portrait', label: 'Portrait', tone: 'dark' },
-  { id: 'archive', label: 'Archive', tone: 'dark' },
-  { id: 'projects', label: 'Lookbook', tone: 'light' },
-  { id: 'study', label: 'Study', tone: 'dark' },
-  { id: 'shore', label: 'Shore', tone: 'dark' },
-  { id: 'contact', label: 'Contact', tone: 'light' },
+  { id: 'entrance', label: 'Entrance', title: 'The Entrance', tone: 'dark' },
+  { id: 'portrait', label: 'Portrait', title: 'The Portrait', tone: 'dark' },
+  { id: 'archive', label: 'Archive', title: 'The Archive', tone: 'dark' },
+  { id: 'projects', label: 'Lookbook', title: 'The Lookbook', tone: 'light' },
+  { id: 'study', label: 'Study', title: 'The Study', tone: 'dark' },
+  { id: 'shore', label: 'Shore', title: 'The Shore', tone: 'dark' },
+  { id: 'contact', label: 'Contact', title: 'Correspondence', tone: 'light' },
 ] as const
 
 export default function Home() {
@@ -80,6 +82,7 @@ export default function Home() {
         <Shore />
         <Correspondence />
       </GalleryContainer>
+      <RoomDoors rooms={ROOMS} active={activeRoom} onNavigate={navigateTo} tone={ROOMS[activeRoom].tone} />
       <Minimap rooms={[...ROOMS]} activeRoom={activeRoom} onNavigate={navigateTo} tone={ROOMS[activeRoom].tone} />
     </main>
   )

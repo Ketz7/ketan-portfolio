@@ -242,7 +242,7 @@ body {
   /* bottom-right, above the minimap's band: clear of the title at every desktop width */
   position: absolute;
   bottom: 112px;
-  right: 32px;
+  right: 64px; /* clear of the next-room door on the right edge */
   width: 260px;
   padding: 14px 16px 16px;
   background: var(--ink-scrim);
@@ -1328,6 +1328,85 @@ body {
 }
 .essay-end-actions { margin-top: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
 
+/* ── Essay loading state (shown the instant a link is clicked) */
+.rr-loading { max-width: 680px; margin: 0 auto; padding: 120px 24px; }
+.rr-loading-bar {
+  display: block;
+  width: 120px;
+  height: 2px;
+  background: var(--highlight);
+  transform-origin: left;
+  animation: loadSweep 1.1s ease-in-out infinite;
+}
+@keyframes loadSweep { 0% { transform: scaleX(0.1); } 50% { transform: scaleX(1); } 100% { transform: scaleX(0.1); } }
+.rr-loading-text {
+  margin-top: 16px;
+  font-family: var(--font-newsreader), serif;
+  font-style: italic;
+  font-size: 20px;
+  color: var(--text-muted);
+}
+
+/* ── Doors: the next room is always one click away ─────── */
+.door {
+  position: fixed;
+  top: 46%;
+  z-index: 58;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 44px;
+  padding: 18px 0 14px;
+  background: var(--ink-scrim);
+  border: 1px solid var(--gold-line);
+  color: var(--gold-text);
+  cursor: pointer;
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+.door--next { right: 0; border-right: 0; }
+.door--prev { left: 0; border-left: 0; flex-direction: column-reverse; }
+.door-text { display: flex; align-items: center; gap: 10px; writing-mode: vertical-rl; }
+.door--prev .door-text { transform: rotate(180deg); }
+.door-kicker { font-family: var(--font-space-mono), monospace; font-size: 12px; color: var(--text-muted); }
+.door-room { font-family: var(--font-cinzel), serif; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.door-chevron { font-family: var(--font-space-mono), monospace; font-size: 24px; line-height: 1; }
+.door--next .door-chevron { animation: doorNudgeNext 3.2s ease-in-out infinite; }
+.door--prev .door-chevron { animation: doorNudgePrev 3.2s ease-in-out infinite; }
+@keyframes doorNudgeNext { 0%, 70%, 100% { transform: translateX(0); } 80% { transform: translateX(5px); } 90% { transform: translateX(0); } }
+@keyframes doorNudgePrev { 0%, 70%, 100% { transform: translateX(0); } 80% { transform: translateX(-5px); } 90% { transform: translateX(0); } }
+.door:hover { width: 52px; background: var(--gold-wash-hover); }
+.door:active { background: var(--gold-wash-press); }
+.door:focus-visible { outline: 2px solid var(--highlight); outline-offset: 2px; }
+.door:disabled { opacity: 0.4; cursor: not-allowed; }
+.door--light { background: var(--label-white); border-color: var(--rule-ink); color: var(--runway-ink); }
+.door--light .door-kicker { color: var(--runway-ink); }
+.door--light:hover { background: var(--runway-floor); }
+.door--light:focus-visible { outline-color: var(--klein); }
+
+.walk-hint {
+  position: fixed;
+  bottom: 100px;
+  left: 50%;
+  z-index: 58;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--ink-scrim);
+  border: 1px solid var(--gold-line);
+  font-family: var(--font-space-mono), monospace;
+  font-size: 13px;
+  color: var(--text-primary);
+  white-space: nowrap;
+  animation: hintIn 0.6s ease-out;
+}
+.walk-hint-mobile { display: none; }
+.walk-hint-arrows { color: var(--gold-text); letter-spacing: 0.1em; animation: doorNudgeNext 1.8s ease-in-out infinite; }
+@keyframes hintIn { from { opacity: 0; transform: translate(-50%, 8px); } }
+
 /* ── Minimap: takes the tone of the room it sits over ───── */
 .minimap {
   position: fixed;
@@ -1494,6 +1573,29 @@ body {
   .look-sticker { top: 100px; right: 16px; width: 96px; height: 96px; font-size: 15px; padding: 10px; }
   .look-nav { flex-wrap: wrap; }
   .runway { height: 12%; }
+
+  /* rooms stack vertically on phones: the next door is one round button, pointing down */
+  .door--prev { display: none; }
+  .door--next {
+    top: auto;
+    bottom: 72px;
+    right: 14px;
+    transform: none;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    justify-content: center;
+    border: 1px solid var(--gold-line);
+    border-radius: 50%;
+  }
+  .door--light.door--next { border-color: var(--rule-ink); }
+  .door--next .door-text { display: none; }
+  .door--next .door-chevron { transform: rotate(90deg); animation: none; }
+  .door:hover { width: 48px; }
+  .walk-hint { bottom: 132px; white-space: normal; text-align: center; max-width: calc(100vw - 40px); }
+  .walk-hint-desktop { display: none; }
+  .walk-hint-mobile { display: inline; }
+  .walk-hint-arrows { transform: rotate(90deg); animation: none; }
 
   .rr-nav { grid-template-columns: 1fr auto; height: 56px; }
   .rr-nav-room { display: none; }
