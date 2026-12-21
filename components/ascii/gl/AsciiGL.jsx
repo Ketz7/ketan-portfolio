@@ -37,13 +37,35 @@ export default function AsciiGL({
     let asset = null, ready = false
     let cols = 0, rows = 0, cellW = 0, cellH = 0, dpr = 1, ox = 0, oy = 0
     let raf = 0, visible = true, lastDraw = 0, t0 = performance.now()
+
+    // Adaptive quality governor. Starts lighter on small/low-power devices, then steps down
+    // (fps first, canvas resolution last) if frames run over budget. Never touches fontSize,
+    // so the composition stays the same. Exposed on the wrapper as data-quality for testing.
+    const coarse = window.matchMedia('(pointer: coarse)').matches
+    const nav = /** @type {any} */ (navigator)
+    const lowPower = (nav.hardwareConcurrency || 8) <= 4 || (nav.deviceMemory || 8) <= 4
+    const FPS_STEPS = [30, 24, 20, 15].filter((s) => s <= fps)
+    if (!FPS_STEPS.length || FPS_STEPS[0] !== fps) FPS_STEPS.unshift(fps)
+    let fpsStep = coarse || lowPower ? Math.min(1, FPS_STEPS.length - 1) : 0
+    let dprCap = coarse ? 1.5 : 2
+    let costEma = 0, gapEma = 0, warmUntil = 0, overCount = 0
+    const curFps = () => FPS_STEPS[fpsStep]
+    const markQuality = () => { wrap.dataset.quality = `${curFps()}fps@${dpr.toFixed(2)}x` }
+    function degrade() {
+      if (fpsStep < FPS_STEPS.length - 1) fpsStep++
+      else if (dprCap > 1) { dprCap = 1; layout() }
+      else return
+      costEma = gapEma = 0; overCount = 0
+      warmUntil = performance.now() + 1500
+      markQuality()
+    }
     let frames = 0, fpsClock = performance.now(), lastHud = 0
     const input = { pointer: { x: -99, y: -99, px: 0, py: 0, active: false, down: false }, clicks: [] }
     let paintSize = { W: 1, H: 1 }
 
     function layout() {
       if (scene.load && !asset) return
-      dpr = Math.min(window.devicePixelRatio || 1, 2)
+      dpr = Math.min(window.devicePixelRatio || 1, dprCap)
       const w = wrap.clientWidth, h = wrap.clientHeight
       if (!w || !h) return
       // narrow screens get a slightly finer grid, but never coarser than asked for
@@ -59,6 +81,7 @@ export default function AsciiGL({
       paintSize = painter.resize(cols, rows, cellH / cellW, asset)
       if (renderer) renderer.buildAtlas(cellW, cellH, dpr, family)
       ready = true
+      markQuality()
     }
 
     function draw(now) {
@@ -92,24 +115,52 @@ export default function AsciiGL({
     }
 
     function loop(now) {
+      raf = 0
+      if (!visible || document.hidden) return // resumed by the IntersectionObserver / visibilitychange
       raf = requestAnimationFrame(loop)
-      if (!visible || document.hidden || now - lastDraw < 1000 / fps - 2) return
+      const budget = 1000 / curFps()
+      if (now - lastDraw < budget - 2) return
+      const gap = lastDraw ? now - lastDraw : budget
       lastDraw = now
+      const s = performance.now()
       draw(now)
+      govern(performance.now() - s, gap, budget, now)
     }
+
+    function govern(cost, gap, budget, now) {
+      if (now < warmUntil) return
+      // ignore huge gaps (tab switch, room scrolled back into view)
+      if (gap > 400) return
+      costEma = costEma ? costEma * 0.9 + cost * 0.1 : cost
+      gapEma = gapEma ? gapEma * 0.9 + gap * 0.1 : gap
+      // over budget = JS paint eats most of the frame, or the browser can't deliver our cadence (GPU-bound)
+      const over = costEma > budget * 0.55 || gapEma > budget * 1.35
+      overCount = over ? overCount + 1 : Math.max(0, overCount - 1)
+      if (overCount > curFps() * 2) degrade() // ~2 s of sustained trouble
+    }
+
+    function resume() {
+      if (raf || reduced || !ready || !visible || document.hidden) return
+      lastDraw = 0
+      warmUntil = performance.now() + 600
+      raf = requestAnimationFrame(loop)
+    }
+    const onVis = () => resume()
+    document.addEventListener('visibilitychange', onVis)
 
     function start() {
       layout()
       if (reduced) { draw(t0 + 8000); return }
       // paint one still frame now, so pieces that load off-screen are never an empty frame on arrival
       draw(performance.now())
+      warmUntil = performance.now() + 2500 // skip shader-compile / atlas spikes
       raf = requestAnimationFrame(loop)
     }
 
     // resizing clears the canvas, so repaint right away instead of waiting for the next visible tick
     const ro = new ResizeObserver(() => { layout(); draw(reduced ? t0 + 8000 : performance.now()) })
     ro.observe(wrap)
-    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting })
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; resume() })
     io.observe(wrap)
 
     function toCells(e) {
@@ -140,6 +191,7 @@ export default function AsciiGL({
       cancelled = true
       cancelAnimationFrame(raf)
       ro.disconnect(); io.disconnect()
+      document.removeEventListener('visibilitychange', onVis)
       canvas.removeEventListener('pointermove', onMove)
       canvas.removeEventListener('pointerleave', onLeave)
       canvas.removeEventListener('pointerdown', onDown)
