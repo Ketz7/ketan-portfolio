@@ -28,8 +28,7 @@ const GROUPS: Group[] = [
     skills: [
       { name: 'FastAPI', proof: 'The 300k requests/day credential platform at FactSet, and REST APIs at Radius.' },
       { name: 'Flask', proof: 'REST APIs at Radius serving tens of thousands of real-estate agents.' },
-      { name: 'pandas', proof: 'ETL pipelines and analytics tooling across asset-class datasets at FactSet.' },
-      { name: 'NumPy', proof: 'ETL pipelines and analytics tooling across asset-class datasets at FactSet.' },
+      { name: 'pandas & NumPy', proof: 'ETL pipelines and analytics tooling across asset-class datasets at FactSet.' },
       { name: 'PySpark', proof: 'Data pipelines and analytics tooling at FactSet.' },
     ],
   },
@@ -41,7 +40,6 @@ const GROUPS: Group[] = [
       { name: 'Terraform', proof: 'HashiCorp Terraform Associate, 2023.' },
       { name: 'Docker', proof: 'Containerised deployments that cut costs at Radius.' },
       { name: 'GitHub Actions', proof: '20+ pipelines modernised with quality gates: deploy time down 50%, reliability up 25%.' },
-      { name: 'CircleCI', proof: 'CI/CD for production services.' },
     ],
   },
   {
@@ -50,7 +48,6 @@ const GROUPS: Group[] = [
     skills: [
       { name: 'Snowflake', proof: '4,000+ client account feeds migrated: infrastructure cost down 80%.' },
       { name: 'PostgreSQL', proof: 'The store under the RAG research assistant, with pgvector.' },
-      { name: 'MySQL', proof: 'Relational backbone for API backends.' },
       { name: 'Redis', proof: 'The fast path of the 300k requests/day credential platform.' },
       { name: 'pgvector', proof: RAG },
     ],
