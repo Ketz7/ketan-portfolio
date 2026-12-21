@@ -1,38 +1,47 @@
 import type { Metadata } from 'next'
-import { Anton, Cinzel, Inter, Newsreader, Space_Mono } from 'next/font/google'
+import localFont from 'next/font/local'
 import './globals.css'
 
-const cinzel = Cinzel({
+// Self-hosted (latin subset) so builds never depend on Google Fonts; refresh the files with
+// `node scripts/fetch-fonts.mjs`. Variable families are one file covering the weight range.
+const cinzel = localFont({
   variable: '--font-cinzel',
-  subsets: ['latin'],
-  weight: ['400', '600', '700'],
+  src: [{ path: './fonts/cinzel-400-700.woff2', weight: '400 700', style: 'normal' }],
+  fallback: ['Georgia', 'serif'],
 })
 
-const inter = Inter({
+const inter = localFont({
   variable: '--font-inter',
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
+  src: [{ path: './fonts/inter-400-600.woff2', weight: '400 600', style: 'normal' }],
+  fallback: ['system-ui', 'sans-serif'],
 })
 
-const spaceMono = Space_Mono({
+const spaceMono = localFont({
   variable: '--font-space-mono',
-  subsets: ['latin'],
-  weight: ['400', '700'],
+  src: [
+    { path: './fonts/space-mono-400.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/space-mono-700.woff2', weight: '700', style: 'normal' },
+  ],
+  fallback: ['ui-monospace', 'Menlo', 'Consolas', 'monospace'],
+  adjustFontFallback: false,
 })
 
 // the letter in the last room is set in a book serif, with a real italic
-const newsreader = Newsreader({
+const newsreader = localFont({
   variable: '--font-newsreader',
-  subsets: ['latin'],
-  weight: ['400', '500'],
-  style: ['normal', 'italic'],
+  src: [
+    { path: './fonts/newsreader-400-500.woff2', weight: '400 500', style: 'normal' },
+    { path: './fonts/newsreader-400-500-italic.woff2', weight: '400 500', style: 'italic' },
+  ],
+  fallback: ['Georgia', 'serif'],
+  adjustFontFallback: 'Times New Roman',
 })
 
 // Room IV, the Lookbook: an ultra-condensed display face, used as architecture
-const anton = Anton({
+const anton = localFont({
   variable: '--font-anton',
-  subsets: ['latin'],
-  weight: '400',
+  src: [{ path: './fonts/anton-400.woff2', weight: '400', style: 'normal' }],
+  fallback: ['Impact', 'sans-serif'],
 })
 
 const DESCRIPTION =
