@@ -4,7 +4,7 @@
 import { forestScene } from './paint/forest'
 import { marineScene } from './paint/marine'
 import { seaScene } from './paint/sea'
-import { masterpieceScene } from './paint/masterpiece'
+import { masterpieceScene, lilyGlyph } from './paint/masterpiece'
 import { FOREST_CODE } from './code'
 
 export const ARTWORKS = {
@@ -33,6 +33,10 @@ export const ARTWORKS = {
 export const MASTERPIECES = {
   // per-painting levels: each one has a different tonal range to stretch into the glyph ramp
   geographer: masterpieceScene('/paintings/geographer.webp', { name: 'geographer.py', box: [0.05, 0, 0.95, 1], filter: 'brightness(1.45) contrast(1.2) saturate(1.1)' }),
-  lilies: masterpieceScene('/paintings/water-lilies.webp', { name: 'lilies.py', box: [0.1, 0.1, 0.9, 0.9], filter: 'contrast(2.1) brightness(0.95) saturate(1.5)' }),
-  starry: masterpieceScene('/paintings/starry-night.webp', { name: 'starry_night.py' }),
+  lilies: masterpieceScene('/paintings/water-lilies.webp', {
+    name: 'lilies.py', box: [0, 0.05, 1, 0.95], filter: 'contrast(1.35) brightness(1.15) saturate(1.7)',
+    // the colour carries this one: more underlay, glyphs chosen by hue (lilyGlyph)
+    knobs: { underlay: 0.5, edges: 0, blackPoint: 0.08, whitePoint: 0.85, shimmer: 0.3 }, glyph: lilyGlyph,
+  }),
+  starry: masterpieceScene('/paintings/starry-night.webp', { name: 'starry_night.py', filter: 'brightness(1.3) contrast(1.15) saturate(1.3)' }),
 }

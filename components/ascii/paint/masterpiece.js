@@ -30,8 +30,28 @@ function coverCrop(img, W, H, box, filter) {
 }
 
 /**
+ * Monet's hand: a pond is mostly one blue, so luminance alone gives an even wall of letters.
+ * Read the hue instead. Water is sparse horizontal strokes, pads are solid round marks, the
+ * flowers are bright stars. A cell's brightness still picks the weight inside each family.
+ */
+export function lilyGlyph(x, y, L, r, g, b) {
+  const mx = Math.max(r, g, b, 1), mn = Math.min(r, g, b)
+  const sat = (mx - mn) / mx
+  if (r > g * 1.15 && r > b * 1.05 && sat > 0.22) return L > 0.45 ? 42 : 38 // * &  flowers
+  if (g >= b * 0.98 && g > r * 1.08 && sat > 0.18) {
+    const pads = 'ooO0@'
+    return pads.charCodeAt(Math.min(4, Math.floor(L * 5.5))) // lily pads
+  }
+  const ripple = '  .,-~='
+  // stagger by row so the strokes read as horizontal brushwork, not a grid
+  const k = Math.floor(L * 7.5 + (((y * 7 + (x >> 2)) % 3) - 1) * 0.35)
+  return ripple.charCodeAt(Math.max(0, Math.min(6, k)))
+}
+
+/**
  * @param {string} src
- * @param {{ name?: string, box?: number[], filter?: string }} [opts]
+ * @param {{ name?: string, box?: number[], filter?: string, knobs?: object, glyph?: Function }} [opts]
+ *   knobs: painter overrides (underlay, edges, blackPoint…); glyph: per-cell glyph hook
  */
 export function masterpieceScene(src, opts = {}) {
   return {
@@ -46,6 +66,8 @@ export function masterpieceScene(src, opts = {}) {
     gamma: 0.95,
     blackPoint: 0.04,
     whitePoint: 0.9,
+    ...(opts.knobs || {}),
+    ...(opts.glyph ? { glyph: opts.glyph } : {}),
     load: () => loadImage(src),
     init(W, H, img) {
       return { pic: coverCrop(img, W, H, opts.box || [0, 0, 1, 1], opts.filter || 'contrast(1.15) saturate(1.15) brightness(1.1)'), lamp: 0, lx: W / 2, ly: H / 2, L: Math.min(W, H) }

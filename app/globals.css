@@ -439,110 +439,165 @@ body {
 }
 .portrait-fact dd { color: var(--text-primary); }
 
-/* ── Room III: the archive, a timeline of equal exhibits ─ */
+/* ── Room III: the archive, one painting hung at a time ─ */
 .archive-row {
   display: flex;
   align-items: center;
   justify-content: center;
   height: 100%;
-  padding: 76px 48px 108px;
+  padding: 76px 72px 112px;
 }
-.archive-line {
+.archive-hang {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  width: min(100%, 1120px);
+}
+/* the timeline: three nodes on one gold line; pressing a year re-hangs the wall */
+.archive-years {
   position: relative;
-  list-style: none;
+  list-style-type: none;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(24px, 3vw, 48px);
-  width: min(100%, 1180px);
 }
-.archive-line::before {
-  /* the timeline runs as a baseline under the years */
+.archive-years::before {
   content: '';
   position: absolute;
   left: 0;
   right: 0;
-  top: 44px;
+  bottom: 6px;
   height: 1px;
   background: var(--gold-line);
 }
-.exhibit { display: flex; flex-direction: column; min-width: 0; }
-.exhibit-years {
+.archive-year {
   position: relative;
-  align-self: flex-start;
   display: flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--font-cinzel), serif;
-  font-size: clamp(20px, 2vw, 28px);
-  font-weight: 700;
-  color: var(--text-primary);
-  font-variant-numeric: tabular-nums;
-  height: 34px;
-  margin-bottom: 22px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  padding: 8px 0 30px;
+  background: none;
+  border: 0;
+  text-align: left;
+  color: var(--text-muted);
+  cursor: pointer;
 }
-.exhibit-node {
-  width: 11px;
-  height: 11px;
+.archive-node {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 13px;
+  height: 13px;
   border-radius: 50%;
-  background: var(--highlight);
-  flex-shrink: 0;
+  border: 2px solid var(--highlight);
+  background: var(--bg-room);
+  transition: background-color 200ms ease-out;
 }
-.exhibit-node--now {
+.archive-node--now {
   outline: 2px solid var(--gold-line);
   outline-offset: 3px;
   animation: candlePulseDot 2.4s ease-in-out infinite;
 }
-.exhibit-art {
-  position: relative;
-  width: 100%;
-  height: clamp(150px, 22vh, 230px);
-  padding: 8px;
-  background: linear-gradient(135deg, var(--frame-a), var(--frame-b) 25%, var(--frame-c) 50%, var(--frame-b) 75%, var(--frame-a));
-}
-.exhibit-persona {
-  margin-top: 8px;
-  font-family: var(--font-newsreader), serif;
-  font-style: italic;
-  font-size: 14px;
-  color: var(--text-muted);
-}
-.exhibit-role {
-  margin-top: 12px;
+.archive-year-num {
   font-family: var(--font-cinzel), serif;
-  font-size: 18px;
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition: color 200ms ease-out;
+}
+.archive-year-org { font-size: 13px; }
+.archive-year[aria-pressed='true'] { color: var(--gold-text); cursor: default; }
+.archive-year[aria-pressed='true'] .archive-node { background: var(--highlight); }
+.archive-year:hover { color: var(--text-primary); }
+.archive-year[aria-pressed='true']:hover { color: var(--gold-text); }
+.archive-year:active .archive-year-num { opacity: 0.8; }
+.archive-year:focus-visible { outline: 2px solid var(--highlight); outline-offset: 4px; }
+.archive-year:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* the wall: the painting in its own proportions, the museum label beside it */
+.archive-wall {
+  display: grid;
+  grid-template-columns: auto minmax(300px, 380px);
+  justify-content: center;
+  align-items: center;
+  gap: 56px;
+}
+.archive-frame {
+  /* as tall as the room allows, but never wider than the wall leaves for it */
+  height: min(calc(100dvh - 330px), 540px, calc((100vw - 600px) / var(--art-aspect, 1)));
+  aspect-ratio: var(--art-aspect, 1);
+  padding: 12px;
+  background: linear-gradient(135deg, var(--frame-a), var(--frame-b) 25%, var(--frame-c) 50%, var(--frame-b) 75%, var(--frame-a));
+  box-shadow: var(--elev-frame);
+  animation: hangIn 600ms ease-out;
+}
+.archive-canvas { width: 100%; height: 100%; }
+.wall-label { animation: hangIn 600ms 120ms ease-out both; }
+@keyframes hangIn { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+.wall-label-org { font-size: 13px; color: var(--gold-text); }
+.wall-label-role {
+  margin-top: 6px;
+  font-family: var(--font-cinzel), serif;
+  font-size: clamp(24px, 2.4vw, 32px);
   font-weight: 600;
+  line-height: 1.15;
   color: var(--text-primary);
 }
-.exhibit-org { margin-top: 2px; font-size: 13px; color: var(--gold-text); }
-.exhibit-metric {
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--gold-line);
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
+.wall-label-title {
+  margin-top: 8px;
+  font-family: var(--font-newsreader), serif;
+  font-size: 17px;
+  color: var(--text-muted);
 }
-.exhibit-metric-num {
+.wall-label-title em { color: var(--text-primary); }
+.wall-label-facts {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 4px 12px;
+  margin-top: 16px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.wall-label-facts dt { color: var(--text-muted); }
+.wall-label-facts dd { color: var(--text-primary); }
+.wall-label-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--gold-line);
+}
+.wall-label-num {
   font-family: var(--font-cinzel), serif;
-  font-size: clamp(28px, 3vw, 40px);
+  font-size: clamp(48px, 5.2vw, 72px);
   font-weight: 700;
   line-height: 1;
   color: var(--gold-text);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
-.exhibit-metric-label { font-size: 13px; line-height: 1.4; color: var(--text-muted); }
-.exhibit-points {
-  list-style: none;
-  margin-top: 12px;
+.wall-label-num-label { font-size: 14px; line-height: 1.45; color: var(--text-muted); }
+.wall-label-points {
+  list-style-type: none;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  font-size: 13px;
-  line-height: 1.5;
+  gap: 10px;
+  margin-top: 18px;
+  font-size: 14px;
+  line-height: 1.6;
   color: var(--text-primary);
 }
-.exhibit-points li { padding-left: 12px; border-left: 2px solid var(--gold-line); }
+.wall-label-points li { padding-left: 14px; border-left: 2px solid var(--gold-line); }
+.entry-meta { margin-bottom: 16px; font-size: 14px; color: var(--gold-text); }
+.entry-points { list-style-type: none; display: flex; flex-direction: column; gap: 14px; }
+.entry-points li {
+  padding-left: 16px;
+  border-left: 2px solid var(--gold-line);
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text-primary);
+}
 .exhibit-more {
   margin-top: 12px;
   align-self: flex-start;
@@ -1730,9 +1785,10 @@ body {
   .now-aside { display: none; }
 
   .portrait-fact { grid-template-columns: 110px 1fr; }
-  .archive-line { grid-template-columns: 1fr; gap: 48px; }
-  .archive-line::before { display: none; }
-  .exhibit-art { height: 210px; }
+  .archive-row { padding: 72px 20px 120px; }
+  .archive-hang { gap: 24px; }
+  .archive-wall { grid-template-columns: 1fr; gap: 28px; }
+  .archive-frame { width: 100%; height: auto; padding: 8px; }
   .specimen-row { grid-template-columns: 1fr; gap: 4px; }
   .seals { flex-basis: auto; width: 100%; flex-direction: row; flex-wrap: wrap; justify-content: center; }
   .seal { width: 148px; height: 148px; padding: 14px; }
