@@ -45,6 +45,12 @@
   --rule-ink: rgba(16, 16, 18, 0.28);
   /* the Reading Room */
   --code-bg: #14141E;
+  --flame: #FFB54A;
+  --grid-line: rgba(139, 105, 20, 0.045);
+  --lamp-glow: rgba(196, 135, 42, 0.12);
+  --scrim-strong: rgba(8, 8, 16, 0.9);
+  --scrim-soft: rgba(8, 8, 16, 0.55);
+  --elev-frame: 0 18px 44px rgba(0, 0, 0, 0.6);
   --elev-label: 0 1px 2px rgba(16, 16, 18, 0.18), 0 10px 24px rgba(16, 16, 18, 0.12);
 
   --font-cinzel: var(--font-cinzel);
@@ -1079,7 +1085,116 @@ body {
 }
 
 /* ── The Reading Room (/blog): an annex of the gallery ─── */
-.rr { min-height: 100vh; background: var(--bg-room); color: var(--text-primary); }
+.rr {
+  min-height: 100vh;
+  color: var(--text-primary);
+  /* the gallery's own wall: warm lamplight from above over the faint grid of the rooms */
+  background-color: var(--bg-room);
+  background-image:
+    radial-gradient(ellipse 70% 50% at 50% 0%, var(--lamp-glow), transparent 70%),
+    repeating-linear-gradient(0deg, transparent 0 39px, var(--grid-line) 39px 40px),
+    repeating-linear-gradient(90deg, transparent 0 39px, var(--grid-line) 39px 40px);
+  background-attachment: fixed, scroll, scroll;
+}
+.library-art { position: absolute; inset: 0; }
+
+/* the index's hero: the reading room itself, alive */
+.rr-hero {
+  position: relative;
+  height: min(78vh, 720px);
+  min-height: 460px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--gold-line);
+}
+.rr-hero-copy {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  width: min(100%, 780px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 clamp(24px, 5vw, 64px) 0 clamp(16px, 8vw, 120px);
+  background: linear-gradient(90deg, var(--scrim-strong) 0%, var(--scrim-strong) 55%, var(--scrim-soft) 82%, transparent 100%);
+  pointer-events: none; /* the lantern still follows the cursor behind the words */
+}
+.rr-hero-caption {
+  position: absolute;
+  right: 20px;
+  bottom: 16px;
+  z-index: 2;
+  padding: 6px 10px;
+  background: var(--ink-scrim);
+  font-family: var(--font-space-mono), monospace;
+  font-size: 12px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+/* the essay's cover, hung on the reading room's wall */
+.essay-wall {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  padding: clamp(72px, 12vh, 120px) clamp(16px, 5vw, 48px) clamp(40px, 7vh, 72px);
+  border-bottom: 1px solid var(--gold-line);
+}
+.essay-wall .essay-cover { position: relative; z-index: 2; width: min(100%, 760px); margin: 0; box-shadow: var(--elev-frame); }
+.essay-wall .essay-cover::before {
+  /* the picture wire, up to a nail */
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -46px;
+  width: 180px;
+  height: 46px;
+  transform: translateX(-50%);
+  background:
+    linear-gradient(to top right, transparent calc(50% - 1px), var(--highlight) 50%, transparent calc(50% + 1px)) left / 50% 100% no-repeat,
+    linear-gradient(to top left, transparent calc(50% - 1px), var(--highlight) 50%, transparent calc(50% + 1px)) right / 50% 100% no-repeat;
+}
+.essay-wall .essay-cover::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -52px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  background: var(--frame-c);
+}
+
+/* an illuminated first letter */
+.essay-body > p:first-child::first-letter {
+  float: left;
+  padding: 8px 12px 0 0;
+  font-family: var(--font-cinzel), serif;
+  font-size: 4.4em;
+  font-weight: 700;
+  line-height: 0.8;
+  color: var(--gold-text);
+}
+
+/* the candle in the margin, burning down as you read */
+.candle {
+  position: fixed;
+  top: 36vh;
+  left: max(16px, calc(50% - 340px - 150px));
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.candle.is-lit { opacity: 1; }
+.candle-art { margin: 0; font-family: var(--font-space-mono), monospace; font-size: 14px; line-height: 1.15; }
+.candle-flame { color: var(--flame); }
+.candle-smoke { color: var(--text-muted); opacity: 0.7; }
+.candle-wick { color: var(--text-muted); }
+.candle-wax { color: var(--text-primary); }
+.candle-holder { color: var(--highlight); }
+@media (max-width: 1179px) { .candle { display: none; } }
 .rr-progress {
   position: fixed;
   top: 0;
@@ -1128,7 +1243,7 @@ body {
 .rr-nav-link:focus-visible,
 .rr-nav-room:focus-visible { outline: 2px solid var(--highlight); outline-offset: 4px; }
 
-.rr-index { max-width: 1080px; margin: 0 auto; padding: clamp(40px, 8vh, 88px) clamp(16px, 5vw, 48px) 96px; }
+.rr-index { max-width: 1080px; margin: 0 auto; padding: clamp(48px, 9vh, 96px) clamp(16px, 5vw, 48px) 96px; }
 .rr-index-head { max-width: 760px; margin-bottom: 56px; }
 .rr-kicker {
   font-family: var(--font-space-mono), monospace;
@@ -1160,10 +1275,12 @@ body {
 }
 .rr-entry-frame {
   display: block;
+  transition: transform 0.4s ease;
   padding: 12px;
   background: linear-gradient(135deg, var(--frame-a), var(--frame-b) 25%, var(--frame-c) 50%, var(--frame-b) 75%, var(--frame-a));
 }
 .rr-entry-cover { position: relative; display: block; aspect-ratio: 16 / 9; outline: 5px solid var(--frame-b); }
+.rr-entry:hover .rr-entry-frame { transform: translateY(-4px) rotate(-0.6deg); } /* a hung painting, nudged */
 .rr-meta {
   display: flex;
   flex-wrap: wrap;
@@ -1602,6 +1719,10 @@ body {
   .rr-entry { grid-template-columns: 1fr; }
   .essay-body { font-size: 18px; }
   .essay-cover-photo { aspect-ratio: 16 / 9; }
+  .rr-hero { height: 70vh; min-height: 420px; }
+  .rr-hero-copy { width: 100%; padding: 0 20px; background: linear-gradient(180deg, var(--scrim-soft) 0%, var(--scrim-strong) 40%, var(--scrim-strong) 75%, var(--scrim-soft) 100%); }
+  .rr-hero-caption { display: none; }
+  .essay-wall { padding: 64px 16px 32px; }
   .essay-end { padding: 22px; }
 
   .minimap {

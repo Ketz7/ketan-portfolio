@@ -6,6 +6,8 @@ import Image from 'next/image'
 import { getAllPosts, getPostBySlug } from '@/lib/blog'
 import ReadingRoomNav from '@/components/blog/ReadingRoomNav'
 import ReadingProgress from '@/components/blog/ReadingProgress'
+import ReadingCandle from '@/components/blog/ReadingCandle'
+import LibraryBackdrop from '@/components/blog/LibraryBackdrop'
 import CodeBlock from '@/components/blog/CodeBlock'
 import MermaidChart from '@/components/blog/MermaidChart'
 import type { Metadata } from 'next'
@@ -59,15 +61,21 @@ export default async function PostPage({ params }: PageProps) {
     <div className="rr">
       <ReadingProgress />
       <ReadingRoomNav onEssay />
+      <ReadingCandle />
 
-      <article className="essay">
+      {/* the cover hangs on the reading room's wall, the room alive behind it */}
+      <section className="essay-wall">
+        <LibraryBackdrop />
         {post.cover_image && (
           <figure className="essay-cover">
             <span className="essay-cover-photo">
-              <Image src={post.cover_image} alt="" fill priority sizes="(max-width: 767px) 92vw, 960px" style={{ objectFit: 'cover' }} />
+              <Image src={post.cover_image} alt="" fill priority sizes="(max-width: 767px) 92vw, 760px" style={{ objectFit: 'cover' }} />
             </span>
           </figure>
         )}
+      </section>
+
+      <article className="essay">
 
         <header className="essay-head">
           <p className="rr-meta">
