@@ -4,21 +4,26 @@
 //   a crab with somewhere to be, gulls, and a sailing ship that crosses the horizon on its own clock.
 // One act at a time, so the sea stays restful; the first act comes early so visitors catch one.
 
-const ACTS = ['joggers', 'fish', 'crab', 'gulls', 'fish', 'joggers', 'crab']
+// the couple always opens, so every visitor meets them
+const ACTS = ['joggers', 'fish', 'crab', 'gulls', 'joggers', 'fish', 'crab']
 
+// four rows tall so the couple reads at a glance; two strides
 const RUNNER = [
-  [' o ', '/|\\', '/ \\'],
-  [' o ', '\\|/', ' | '],
+  [' O ', '/|\\', ' | ', '/ \\'],
+  [' O ', '-|/', ' | ', ' |\\'],
 ]
 const SHIP = ['   |\\  ', '   | \\ ', ' __|__\\_', ' \\_____/']
 const CRAB = ['V(;,,;)V', 'v(;,,;)v']
 
-const INK = { figure: [214, 204, 222], print: [150, 138, 170], fish: [226, 232, 242], ripple: [170, 182, 214], crab: [236, 132, 98], ship: [205, 200, 222], gull: [200, 196, 210] }
+const INK = { figure: [240, 234, 246], mirror: [120, 120, 150], print: [150, 138, 170], fish: [226, 232, 242], ripple: [170, 182, 214], crab: [236, 132, 98], ship: [205, 200, 222], gull: [200, 196, 210] }
 
 /** @param {number} shore resting tide line (fraction of height) */
 export function createCast(shore) {
-  return { shore, act: null, next: 5, i: 0, prints: [], ship: null, nextShip: 18 }
+  return { shore, act: null, next: 4, i: 0, prints: [], ship: null, nextShip: 10 }
 }
+
+/** Upside down, a '/' leans the other way. */
+const flipV = (row) => row.replace(/[\\/]/g, (ch) => (ch === '/' ? '\\' : '/'))
 
 function sprite(put, art, x, y, rgb) {
   art.forEach((row, ry) => {
@@ -47,9 +52,14 @@ function stepJoggers(put, a, cols, rows, c, t, dt) {
   a.x += a.dir * cols * 0.07 * dt
   const feet = Math.round((c.shore + 0.055) * rows)
   const f = Math.floor(t * 6) % 2
-  sprite(put, RUNNER[f], a.x, feet - 2, INK.figure)
-  sprite(put, RUNNER[1 - f], a.x - a.dir * 4, feet - 2, INK.figure)
-  put(Math.round(a.x - a.dir * 4) + (a.dir > 0 ? 0 : 2), feet - 2, ...INK.figure, 126) // her ponytail, '~'
+  const top = feet - RUNNER[0].length + 1
+  for (const [art, x] of [[RUNNER[f], a.x], [RUNNER[1 - f], a.x - a.dir * 5]]) {
+    sprite(put, art, x, top, INK.figure)
+    // their reflection on the wet sand, upside down and dim
+    // reverse a copy (older Safari lacks toReversed)
+    sprite(put, [...art].reverse().slice(0, 3).map(flipV), x, feet + 1, INK.mirror)
+  }
+  put(Math.round(a.x - a.dir * 5) + (a.dir > 0 ? 0 : 2), top, ...INK.figure, 126) // her ponytail, '~'
   if (t - a.lastPrint > 0.22) {
     a.lastPrint = t
     c.prints.push({ x: Math.round(a.x) + 1, y: feet, v: feet / rows, born: t })

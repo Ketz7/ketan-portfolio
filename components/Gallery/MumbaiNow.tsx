@@ -44,11 +44,19 @@ export default function MumbaiNow() {
   useEffect(() => {
     const ctl = new AbortController()
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${MUMBAI.lat}&longitude=${MUMBAI.lon}&current=temperature_2m,weather_code`
-    fetch(url, { signal: ctl.signal })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((d) => setWeather({ temp: Math.round(d.current.temperature_2m), code: d.current.weather_code }))
-      .catch((e) => { if (e.name !== 'AbortError') setWeather('failed') })
-    return () => ctl.abort()
+    let retry: ReturnType<typeof setTimeout> | undefined
+    const ask = (attempt: number) =>
+      fetch(url, { signal: ctl.signal })
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+        .then((d) => setWeather({ temp: Math.round(d.current.temperature_2m), code: d.current.weather_code }))
+        .catch((e) => {
+          if (e.name === 'AbortError') return
+          // the free API has brief 503s; ask once more before hiding the weather line
+          if (attempt === 0) retry = setTimeout(() => ask(1), 6000)
+          else setWeather('failed')
+        })
+    ask(0)
+    return () => { ctl.abort(); clearTimeout(retry) }
   }, [])
 
   // server render and first client render match: the clock fills in after mount
