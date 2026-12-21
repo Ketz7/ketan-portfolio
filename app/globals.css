@@ -356,6 +356,9 @@ body {
 }
 .shore-link,
 .shore-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px; /* WCAG 2.2 target size */
   font-family: var(--font-space-mono), monospace;
   font-size: 13px;
   color: var(--gold-text);
@@ -855,6 +858,7 @@ body {
 }
 .specimen-item {
   position: relative;
+  min-height: 24px; /* WCAG 2.2 target size */
   padding: 0;
   background: none;
   border: 0;
