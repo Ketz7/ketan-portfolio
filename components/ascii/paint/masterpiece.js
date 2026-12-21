@@ -49,9 +49,32 @@ export function lilyGlyph(x, y, L, r, g, b) {
 }
 
 /**
+ * A conservator's underdrawing: line work, not a photograph. Graphite goes where the subject is
+ * dark (hair, brows, eyes, shirt) and the contours; the bright wall stays blank paper.
+ */
+const EDGE = new Set([45, 47, 124, 92]) // - / | \ from the painter's Sobel pass
+const HATCH = ' .:;+=x#%'
+export function underdrawingGlyph(_x, _y, L, _r, _g, _b, code) {
+  if (EDGE.has(code)) return code
+  // measured on the photo: wall 0.64, skin 0.45, mouth 0.34, hair 0.28, eyes 0.22, shirt 0.08
+  const d = (0.4 - L) / 0.32 // 0 = paper (skin and wall), 1 = darkest graphite
+  if (d <= 0) return 32
+  return HATCH.charCodeAt(Math.min(HATCH.length - 1, 1 + Math.floor(d * (HATCH.length - 1))))
+}
+/** Recolour the marks: warm graphite on dark paper, heavier marks brighter. */
+export function underdrawingPost(cells) {
+  for (let i = 0; i < cells.length; i += 4) {
+    const c = cells[i + 3]
+    if (c === 32) continue
+    const w = EDGE.has(c) ? 1 : 0.45 + 0.55 * (HATCH.indexOf(String.fromCharCode(c)) / (HATCH.length - 1))
+    cells[i] = 236 * w; cells[i + 1] = 206 * w; cells[i + 2] = 150 * w
+  }
+}
+
+/**
  * @param {string} src
- * @param {{ name?: string, box?: number[], filter?: string, knobs?: object, glyph?: Function }} [opts]
- *   knobs: painter overrides (underlay, edges, blackPoint…); glyph: per-cell glyph hook
+ * @param {{ name?: string, box?: number[], filter?: string, knobs?: object, glyph?: Function, post?: Function, vignette?: number[] }} [opts]
+ *   knobs: painter overrides (underlay, edges, blackPoint…); glyph / post: per-cell glyph and colour hooks
  */
 export function masterpieceScene(src, opts = {}) {
   return {
@@ -66,17 +89,28 @@ export function masterpieceScene(src, opts = {}) {
     gamma: 0.95,
     blackPoint: 0.04,
     whitePoint: 0.9,
-    ...(opts.knobs || {}),
-    ...(opts.glyph ? { glyph: opts.glyph } : {}),
+    ...opts.knobs,
+    glyph: opts.glyph,
+    post: opts.post,
     load: () => loadImage(src),
     init(W, H, img) {
       return { pic: coverCrop(img, W, H, opts.box || [0, 0, 1, 1], opts.filter || 'contrast(1.15) saturate(1.15) brightness(1.1)'), lamp: 0, lx: W / 2, ly: H / 2, L: Math.min(W, H) }
     },
-    paint(ctx, W, H, t, s, input, dt) {
+    paint(ctx, W, H, _t, s, input, dt) {
       ctx.drawImage(s.pic, 0, 0)
       // the room light: slightly dim, so the lantern means something
       ctx.fillStyle = 'rgba(4,4,10,0.22)'
       ctx.fillRect(0, 0, W, H)
+      if (opts.vignette) {
+        // sink everything outside the subject into shadow, so the subject carries the glyphs
+        const [vx, vy, vr] = opts.vignette
+        const R = Math.max(W, H) * vr
+        const v = ctx.createRadialGradient(W * vx, H * vy, R * 0.45, W * vx, H * vy, R)
+        v.addColorStop(0, 'rgba(4,4,10,0)')
+        v.addColorStop(1, 'rgba(4,4,10,0.92)')
+        ctx.fillStyle = v
+        ctx.fillRect(0, 0, W, H)
+      }
       const p = input.pointer
       s.lamp += ((p.active ? 1 : 0) - s.lamp) * Math.min(1, dt * 3)
       if (p.active) { s.lx += (p.px - s.lx) * Math.min(1, dt * 8); s.ly += (p.py - s.ly) * Math.min(1, dt * 8) }

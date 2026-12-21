@@ -391,7 +391,43 @@ body {
   width: clamp(260px, 27vw, 380px);
   aspect-ratio: 4 / 5;
   outline: 6px solid var(--frame-b);
+  overflow: hidden;
+  background: var(--bg-floor);
+  cursor: crosshair;
+  --mx: 50%;
+  --my: 40%;
 }
+/* the underdrawing sits beneath; the photograph is cut away by the lens */
+.portrait-under { position: absolute; inset: 0; }
+.portrait-surface {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mask-image: radial-gradient(circle var(--lens-r) at var(--mx) var(--my), transparent 94%, black 100%);
+  transition: --lens-r 380ms ease-out;
+}
+@property --lens-r {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+.portrait-photo--lens { --lens-r: 92px; }
+.portrait-photo--revealed { --lens-r: 640px; }
+.portrait-reveal {
+  margin-top: 8px;
+  padding: 2px 0;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--gold-text);
+  font-size: 13px;
+  color: var(--gold-text);
+  cursor: pointer;
+}
+.portrait-reveal:hover { color: var(--text-primary); border-color: var(--text-primary); }
+.portrait-reveal:active { opacity: 0.8; }
+.portrait-reveal:focus-visible { outline: 2px solid var(--highlight); outline-offset: 3px; }
+.portrait-reveal:disabled { opacity: 0.5; cursor: not-allowed; }
+.portrait-reveal[aria-pressed='true'] { color: var(--text-primary); border-color: var(--text-primary); }
 .portrait-placard {
   margin-top: 14px;
   padding: 8px 16px;
@@ -407,7 +443,7 @@ body {
   font-weight: 600;
   color: var(--text-primary);
 }
-.portrait-placard-sub { font-size: 12px; color: var(--text-muted); }
+.portrait-placard-sub { font-size: 12px; color: var(--text-muted); text-align: center; }
 .portrait-wall { max-width: 540px; }
 .portrait-title {
   font-family: var(--font-cinzel), serif;

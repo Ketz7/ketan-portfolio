@@ -4,7 +4,7 @@
 import { forestScene } from './paint/forest'
 import { marineScene } from './paint/marine'
 import { seaScene } from './paint/sea'
-import { masterpieceScene, lilyGlyph } from './paint/masterpiece'
+import { masterpieceScene, lilyGlyph, underdrawingGlyph, underdrawingPost } from './paint/masterpiece'
 import { FOREST_CODE } from './code'
 
 export const ARTWORKS = {
@@ -37,6 +37,12 @@ export const MASTERPIECES = {
     name: 'lilies.py', box: [0, 0.05, 1, 0.95], filter: 'contrast(1.35) brightness(1.15) saturate(1.7)',
     // the colour carries this one: more underlay, glyphs chosen by hue (lilyGlyph)
     knobs: { underlay: 0.5, edges: 0, blackPoint: 0.08, whitePoint: 0.85, shimmer: 0.3 }, glyph: lilyGlyph,
+  }),
+  // Room II: the underdrawing beneath the photograph, warm monochrome like an infrared study
+  self: masterpieceScene('/portrait/ketan.webp', {
+    name: 'self_portrait.py', filter: 'grayscale(1) sepia(0.55) contrast(1.25) brightness(1.2)',
+    // line work: graphite where the subject is dark, the wall left as blank paper
+    knobs: { underlay: 0.06, bloom: 0.3, edges: 0.3, gamma: 1 }, glyph: underdrawingGlyph, post: underdrawingPost,
   }),
   starry: masterpieceScene('/paintings/starry-night.webp', { name: 'starry_night.py', filter: 'brightness(1.3) contrast(1.15) saturate(1.3)' }),
 }
