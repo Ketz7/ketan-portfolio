@@ -35,9 +35,22 @@ const anton = Anton({
   weight: '400',
 })
 
+const DESCRIPTION =
+  'Senior Software Engineer: backend, cloud and GenAI. A credential platform serving 300k requests a day, an 80% infra cost cut on Snowflake, RAG search +45%. Open to roles in the EU.'
+
 export const metadata: Metadata = {
-  title: 'Ketan Maurya — Software Engineer',
-  description: 'Senior Software Engineer specialising in Python, backend systems, cloud infrastructure, and GenAI. Open to roles.',
+  // absolute URLs for the social preview card (LinkedIn, Slack, email)
+  metadataBase: new URL('https://www.ketanmaurya.com'),
+  title: 'Ketan Maurya — Senior Software Engineer',
+  description: DESCRIPTION,
+  openGraph: {
+    type: 'website',
+    siteName: 'Ketan Maurya',
+    title: 'Ketan Maurya — Senior Software Engineer',
+    description: DESCRIPTION,
+    url: '/',
+  },
+  twitter: { card: 'summary_large_image', title: 'Ketan Maurya — Senior Software Engineer', description: DESCRIPTION },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

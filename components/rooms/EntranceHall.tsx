@@ -8,10 +8,11 @@ import AsciiGL from '@/components/ascii/gl/AsciiGL'
 import { ARTWORKS } from '@/components/ascii/registry'
 import MumbaiNow from '@/components/Gallery/MumbaiNow'
 
+// results, not a tech list: the numbers are what make someone stay (all from the CV)
 const SKILLS = [
-  'Python · FastAPI · Backend',
-  'AWS · Terraform · Cloud',
-  'LangChain · RAG · GenAI',
+  '300k credential requests a day',
+  'infra cost down 80% on Snowflake',
+  'RAG search, retrieval accuracy +45%',
 ]
 
 export default function EntranceHall() {
@@ -53,10 +54,12 @@ export default function EntranceHall() {
       <div className="hero-copy">
         <p className="hero-kicker">Welcome to the gallery of</p>
         <h1 className="hero-name">Ketan Maurya</h1>
-        <p className="hero-role">Senior Software Engineer</p>
-        <p className="hero-typer" aria-live="polite" aria-atomic="true">
-          &gt; {displayed}<span className="hero-caret" aria-hidden="true">_</span>
+        <p className="hero-role">Senior Software Engineer · Backend, Cloud &amp; GenAI</p>
+        {/* decorative typing (a live region here would read out every keystroke); the facts, once, for screen readers */}
+        <p className="hero-typer" aria-hidden="true">
+          &gt; {displayed}<span className="hero-caret">_</span>
         </p>
+        <p className="sr-only">Built a credential platform serving 300,000 requests a day, cut infrastructure cost by 80% on Snowflake, and raised RAG retrieval accuracy by 45%.</p>
         <div className="hero-actions">
           <button type="button" className="gallery-btn" onClick={enter}>[ Enter the Gallery ]</button>
           <Link href="/blog" className="gallery-btn">[ Read the Blog ]</Link>

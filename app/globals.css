@@ -1445,6 +1445,76 @@ body {
 }
 .essay-end-actions { margin-top: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
 
+/* ── 404: an empty frame where a painting used to hang ──── */
+.lost {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding: 48px 20px;
+  text-align: center;
+  color: var(--text-primary);
+  background-color: var(--bg-room);
+  background-image:
+    radial-gradient(ellipse 60% 45% at 50% 0%, var(--lamp-glow), transparent 70%),
+    repeating-linear-gradient(0deg, transparent 0 39px, var(--grid-line) 39px 40px),
+    repeating-linear-gradient(90deg, transparent 0 39px, var(--grid-line) 39px 40px);
+}
+.lost-frame {
+  position: relative;
+  margin-top: 40px;
+  padding: 14px;
+  background: linear-gradient(135deg, var(--frame-a), var(--frame-b) 25%, var(--frame-c) 50%, var(--frame-b) 75%, var(--frame-a));
+  box-shadow: var(--elev-frame);
+  transform: rotate(-2deg); /* hanging slightly crooked, as empty frames do */
+}
+.lost-frame::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -42px;
+  width: 150px;
+  height: 42px;
+  transform: translateX(-50%);
+  background:
+    linear-gradient(to top right, transparent calc(50% - 1px), var(--highlight) 50%, transparent calc(50% + 1px)) left / 50% 100% no-repeat,
+    linear-gradient(to top left, transparent calc(50% - 1px), var(--highlight) 50%, transparent calc(50% + 1px)) right / 50% 100% no-repeat;
+}
+.lost-wall {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(72vw, 360px);
+  aspect-ratio: 4 / 5;
+  background: var(--bg-room);
+  outline: 6px solid var(--frame-b);
+}
+.lost-ghost {
+  /* the paler patch of wall where the painting kept the light off for years */
+  position: absolute;
+  inset: 16%;
+  border: 1px dashed var(--gold-line);
+  background: var(--gold-wash);
+}
+.lost-note {
+  position: relative;
+  padding: 10px 14px;
+  background: var(--paper-sheet);
+  color: var(--ink);
+  font-family: var(--font-newsreader), serif;
+  font-style: italic;
+  font-size: 17px;
+  transform: rotate(4deg);
+  box-shadow: var(--elev-stamp);
+}
+.lost-placard { max-width: 460px; }
+.lost-title { font-family: var(--font-cinzel), serif; font-size: clamp(22px, 3vw, 30px); font-weight: 700; }
+.lost-sub { margin-top: 8px; font-family: var(--font-newsreader), serif; font-size: 19px; color: var(--text-muted); }
+.lost-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 22px; }
+
 /* ── Essay loading state (shown the instant a link is clicked) */
 .rr-loading { max-width: 680px; margin: 0 auto; padding: 120px 24px; }
 .rr-loading-bar {
